@@ -2,13 +2,13 @@
     
     <div class="carousel-inner">
         <div class="carousel-item active">
-            <img src="images/carrousel/carrousel1.png" class="d-block w-100" alt="...">
+            <img src="images/carrousel/carrousel1.png" class="d-block w-100" alt="Cabane de plage rouge au bord de la mer">
         </div>
         <div class="carousel-item">
-            <img src="images/carrousel/carrousel2.png" class="d-block w-100" alt="...">
+            <img src="images/carrousel/carrousel2.png" class="d-block w-100" alt="Portrait d'une photographe dans son atelier">
         </div>
         <div class="carousel-item">
-            <img src="images/carrousel/carrousel3.png" class="d-block w-100" alt="...">
+            <img src="images/carrousel/carrousel3.jpg" class="d-block w-100" alt="Pissenlit éclairé par le soleil couchant">
         </div>
     </div>
     <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
