@@ -193,6 +193,27 @@ L'activation ajoute les crédits de la formule au solde et enregistre l'offre
 active. Le renouvellement est manuel. Pour une base existante, exécuter une
 fois `BDDExport/migration_abonnements_clients.sql`.
 
+## Fonctionnalités à implémenter
+
+Les éléments du menu qui ne sont pas encore développés ouvrent la page unique
+`aFaire.php`. Cette page indique le rôle attendu, l'objectif de la
+fonctionnalité et les étapes principales à développer. Elle vérifie aussi
+l'habilitation de l'utilisateur : l'accès direct par l'URL est refusé lorsque
+le rôle ne convient pas.
+
+Les accès prévus sont les suivants :
+
+- visiteurs : catalogue, recherche, promotions et informations de contact ;
+- clients : achat de photos, panier, historique des achats et suppression du
+  compte ;
+- photographes : ajout et gestion des photos, suivi des ventes et suppression
+  du compte ;
+- administrateurs : gestion des utilisateurs, du catalogue, du contenu et des
+  commandes.
+
+Pour une base existante, exécuter une fois
+`BDDExport/migration_fonctionnalites_a_faire.sql`.
+
 ## Mot de passe oublié
 
 La page `motDePasseOublie.php` crée un lien à usage unique, valable une heure.

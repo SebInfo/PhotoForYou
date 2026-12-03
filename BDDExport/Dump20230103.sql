@@ -52,17 +52,27 @@ CREATE TABLE `password_reset_tokens` (
 -- P (photographe) et V (visiteur).
 --
 INSERT INTO `menu` (`idMenu`, `nomMenu`, `Lien`, `Habilitation`) VALUES
-(1, 'Photos', '', 'ACPV'),
+(1, 'Photos', NULL, 'ACPV'),
 (2, 'Tarifs', 'abonnements.php', 'C'),
-(3, 'Nous contacter', '', 'ACPV'),
-(5, 'Votre profil', '', 'CP'),
-(11, 'Acheter des photos', 'acheterPhotos.php', 'AC'),
-(12, 'Ajouter une photo', 'ajoutImage.php', 'AP'),
-(13, 'Rechercher des photos', 'recherchePhoto.php', 'ACPV'),
-(31, 'Google Map', 'emplacement.php', 'ACPV'),
+(3, 'Contact', NULL, 'ACPV'),
+(4, 'Administration', NULL, 'A'),
+(5, 'Votre profil', NULL, 'CP'),
+(11, 'Catalogue de photos', 'aFaire.php?f=catalogue', 'ACPV'),
+(12, 'Acheter des photos', 'aFaire.php?f=achat-photos', 'C'),
+(13, 'Ajouter une photo', 'aFaire.php?f=ajout-photo', 'P'),
+(14, 'Rechercher des photos', 'aFaire.php?f=recherche', 'ACPV'),
+(15, 'Promotions', 'aFaire.php?f=promotions', 'ACPV'),
+(16, 'Panier', 'aFaire.php?f=panier', 'C'),
+(17, 'Mes achats', 'aFaire.php?f=mes-achats', 'C'),
+(18, 'Mes photos et ventes', 'aFaire.php?f=mes-photos', 'P'),
+(31, 'Nous contacter', 'aFaire.php?f=contact', 'ACPV'),
+(32, 'Nous trouver', 'aFaire.php?f=emplacement', 'ACPV'),
+(41, 'Gestion des utilisateurs', 'aFaire.php?f=gestion-utilisateurs', 'A'),
+(42, 'Gestion du catalogue', 'aFaire.php?f=gestion-catalogue', 'A'),
+(43, 'Gestion du contenu', 'aFaire.php?f=gestion-contenu', 'A'),
+(44, 'Gestion des commandes', 'aFaire.php?f=gestion-commandes', 'A'),
 (51, 'Modifier le profil', 'profil.php', 'CP'),
-(52, 'Supprimer un utilisateur', 'suprUser.php', 'A'),
-(54, 'Supprimer mon profil', 'supprMonProfil.php', 'CPA'),
+(54, 'Supprimer mon profil', 'aFaire.php?f=suppression-compte', 'CP'),
 (55, 'Acheter des crédits', 'acheterCredits.php', 'C');
 
 --
