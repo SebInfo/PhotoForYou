@@ -180,6 +180,24 @@ include __DIR__ . '/include/entete.inc.php';
             </fieldset>
 
             <div class="col-12">
+              <?php $estPhotographe = $valeurs['type'] === 'photographe'; ?>
+              <div id="apercuTypeCompte" class="d-flex align-items-center gap-3 rounded-3 border <?= $estPhotographe ? 'border-success bg-success-subtle' : 'border-primary bg-primary-subtle' ?> p-3" role="status" aria-live="polite">
+                <svg id="pictoClient" class="<?= $estPhotographe ? 'd-none ' : '' ?>flex-shrink-0 text-primary" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="7" r="3.5"></circle>
+                  <path d="M5 21c.5-4.2 3-6.5 7-6.5s6.5 2.3 7 6.5"></path>
+                </svg>
+                <svg id="pictoPhotographe" class="<?= $estPhotographe ? '' : 'd-none ' ?>flex-shrink-0 text-success" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M4 8h4l1.5-2h5L16 8h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"></path>
+                  <circle cx="12" cy="14" r="3.5"></circle>
+                </svg>
+                <div>
+                  <strong id="titreApercuTypeCompte" class="d-block"><?= $estPhotographe ? 'Compte photographe' : 'Compte client' ?></strong>
+                  <span id="texteApercuTypeCompte" class="small"><?= $estPhotographe ? 'Vous pourrez compléter votre nom public, votre biographie, votre site web et votre photo de profil.' : 'Vous pourrez renseigner votre adresse de facturation depuis votre profil.' ?></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="emailPromo" id="emailPromo" value="1"<?= $valeurs['emailPromo'] ? ' checked' : '' ?>>
                 <label class="form-check-label" for="emailPromo">
@@ -203,6 +221,36 @@ include __DIR__ . '/include/entete.inc.php';
   'use strict';
 
   var form = document.getElementById('form');
+  var boutonClient = document.getElementById('typeClient');
+  var boutonPhotographe = document.getElementById('typePhotographe');
+  var apercuTypeCompte = document.getElementById('apercuTypeCompte');
+  var pictoClient = document.getElementById('pictoClient');
+  var pictoPhotographe = document.getElementById('pictoPhotographe');
+  var titreApercuTypeCompte = document.getElementById('titreApercuTypeCompte');
+  var texteApercuTypeCompte = document.getElementById('texteApercuTypeCompte');
+
+  function mettreAJourApercuTypeCompte() {
+    var estPhotographe = boutonPhotographe.checked;
+
+    pictoClient.classList.toggle('d-none', estPhotographe);
+    pictoPhotographe.classList.toggle('d-none', !estPhotographe);
+    apercuTypeCompte.classList.toggle('border-primary', !estPhotographe);
+    apercuTypeCompte.classList.toggle('bg-primary-subtle', !estPhotographe);
+    apercuTypeCompte.classList.toggle('border-success', estPhotographe);
+    apercuTypeCompte.classList.toggle('bg-success-subtle', estPhotographe);
+
+    if (estPhotographe) {
+      titreApercuTypeCompte.textContent = 'Compte photographe';
+      texteApercuTypeCompte.textContent = 'Vous pourrez compléter votre nom public, votre biographie, votre site web et votre photo de profil.';
+    } else {
+      titreApercuTypeCompte.textContent = 'Compte client';
+      texteApercuTypeCompte.textContent = 'Vous pourrez renseigner votre adresse de facturation depuis votre profil.';
+    }
+  }
+
+  boutonClient.addEventListener('change', mettreAJourApercuTypeCompte);
+  boutonPhotographe.addEventListener('change', mettreAJourApercuTypeCompte);
+  mettreAJourApercuTypeCompte();
 
   form.addEventListener('submit', function (evenement) {
     var confirmation = document.getElementById('motDePasse2');
