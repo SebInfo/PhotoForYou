@@ -67,6 +67,90 @@ class UserManager
 	}
 
 	/**
+	 * Crée un jeton à usage unique pour réinitialiser un mot de passe.
+	 *
+	 * @param string $mail Adresse e-mail du compte.
+	 * @return array|null Selector et token, ou null si le compte n'existe pas.
+	 */
+	public function creerJetonReinitialisation($mail)
+	{
+		$requete = $this->_db->prepare('SELECT id_user FROM users WHERE Mail = :mail');
+		$requete->execute([':mail' => $mail]);
+		$idUtilisateur = $requete->fetchColumn();
+
+		if ($idUtilisateur === false)
+		{
+			return null;
+		}
+
+		$selector = bin2hex(random_bytes(8));
+		$token = bin2hex(random_bytes(32));
+		$dateExpiration = (new DateTimeImmutable('+1 hour'))->format('Y-m-d H:i:s');
+
+		$requete = $this->_db->prepare('DELETE FROM password_reset_tokens WHERE id_user = :idUtilisateur');
+		$requete->execute([':idUtilisateur' => $idUtilisateur]);
+
+		$requete = $this->_db->prepare(
+			'INSERT INTO password_reset_tokens(id_user, selector, token_hash, expires_at) VALUES(:idUtilisateur, :selector, :tokenHash, :dateExpiration)'
+		);
+		$requete->execute([
+			':idUtilisateur' => $idUtilisateur,
+			':selector' => $selector,
+			':tokenHash' => hash('sha256', $token),
+			':dateExpiration' => $dateExpiration
+		]);
+
+		return ['selector' => $selector, 'token' => $token];
+	}
+
+	/**
+	 * Retourne l'identifiant du compte associé à un jeton valide.
+	 *
+	 * @param string $selector Identifiant public du jeton.
+	 * @param string $token Secret reçu dans l'e-mail.
+	 * @return int|false Identifiant du compte ou false si le jeton est invalide.
+	 */
+	public function getUtilisateurParJeton($selector, $token)
+	{
+		$requete = $this->_db->prepare(
+			'SELECT id_user, token_hash, expires_at FROM password_reset_tokens WHERE selector = :selector'
+		);
+		$requete->execute([':selector' => $selector]);
+		$jeton = $requete->fetch(PDO::FETCH_ASSOC);
+
+		if ($jeton === false || new DateTimeImmutable($jeton['expires_at']) < new DateTimeImmutable())
+		{
+			return false;
+		}
+
+		if (!hash_equals($jeton['token_hash'], hash('sha256', $token)))
+		{
+			return false;
+		}
+
+		return (int) $jeton['id_user'];
+	}
+
+	/**
+	 * Enregistre un nouveau mot de passe et supprime les jetons du compte.
+	 *
+	 * @param int $idUtilisateur Identifiant du compte.
+	 * @param string $motDePasse Nouveau mot de passe en clair.
+	 * @return void
+	 */
+	public function reinitialiserMotDePasse($idUtilisateur, $motDePasse)
+	{
+		$requete = $this->_db->prepare('UPDATE users SET Mdp = :motDePasse WHERE id_user = :idUtilisateur');
+		$requete->execute([
+			':motDePasse' => password_hash($motDePasse, PASSWORD_DEFAULT),
+			':idUtilisateur' => $idUtilisateur
+		]);
+
+		$requete = $this->_db->prepare('DELETE FROM password_reset_tokens WHERE id_user = :idUtilisateur');
+		$requete->execute([':idUtilisateur' => $idUtilisateur]);
+	}
+
+	/**
 	 * Retourne les liens accessibles pour une habilitation.
 	 *
 	 * @param string $habilitation Code A, C, P ou V.

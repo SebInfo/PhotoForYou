@@ -138,4 +138,14 @@ l'adresse e-mail et le type de compte choisis.
 La case d'inscription aux e-mails promotionnels est enregistrée dans la colonne
 `EmailPromo` de la table `users`.
 
+## Mot de passe oublié
+
+La page `motDePasseOublie.php` crée un lien à usage unique, valable une heure.
+Seul le hash du jeton est conservé en base dans `password_reset_tokens`. La page
+`reinitialiserMotDePasse.php` vérifie le lien, enregistre le nouveau hash de mot
+de passe, puis supprime le jeton.
+
+L'envoi utilise la fonction PHP `mail()`. Le serveur MAMP ou l'hébergeur doit
+donc être configuré pour envoyer des e-mails avant la mise en production.
+
 

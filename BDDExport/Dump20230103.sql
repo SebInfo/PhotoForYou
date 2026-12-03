@@ -34,6 +34,20 @@ CREATE TABLE `menu` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `password_reset_tokens`
+--
+
+CREATE TABLE `password_reset_tokens` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id_user` int(11) NOT NULL,
+  `selector` char(16) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `selector_UNIQUE` (`selector`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
 -- Menu utilisable selon les habilitations : A (administrateur), C (client),
 -- P (photographe) et V (visiteur).
 --

@@ -65,6 +65,7 @@ if (isset($_POST['identifier']))
         </div>
       </div>
       <input type="submit" value="Valider" class="btn btn-primary" name="identifier" />
+      <p class="mt-3"><a href="motDePasseOublie.php">Mot de passe oublié ?</a></p>
     </form>
   </div>
   <script>
