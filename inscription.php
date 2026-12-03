@@ -85,7 +85,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
       ]);
       $manager->add($user, $valeurs['emailPromo']);
 
-      header('Location: inscriptionOK.php');
+      $_SESSION['messageInscription'] = 'Votre compte a été créé. Vous pouvez maintenant vous connecter.';
+      $_SESSION['emailInscription'] = $valeurs['mail'];
+      header('Location: connexion.php');
       exit;
     }
     catch (PDOException $exception)

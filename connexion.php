@@ -1,5 +1,10 @@
 <?php
-include ("include/entete.inc.php");
+require_once __DIR__ . '/include/initialisation.inc.php';
+
+$messageInscription = $_SESSION['messageInscription'] ?? '';
+$emailInscription = $_SESSION['emailInscription'] ?? '';
+unset($_SESSION['messageInscription'], $_SESSION['emailInscription']);
+
 if (isset($_POST['identifier']))
 {
   if ($utilisateur=$manager->getUser($_POST['mail']))
@@ -7,25 +12,29 @@ if (isset($_POST['identifier']))
 
     if (password_verify($_POST['motdepasse'], $utilisateur->getMdp()))
     {
-      session_start ();
       $_SESSION['login'] = true;
       $_SESSION['NomUtilisateur'] = $utilisateur->getPrenom();
       $_SESSION['habilitation'] = obtenirHabilitation($utilisateur->getType());
       header('Location: membres.php');
+      exit;
     }
     else
     {
       header('Location: index.php');
-      echo "<p>Il existe pas</p>";
+      exit;
     }
   }
 }
 
+include __DIR__ . '/include/entete.inc.php';
 ?>
 	<main class="container py-4">
   <?php echo generationEntete("Connexion ", "Merci de vous identifier") ?>
     <div class="card shadow-sm">
       <div class="card-body p-4">
+    <?php if ($messageInscription !== '') : ?>
+      <div class="alert alert-success" role="status"><?= e($messageInscription) ?></div>
+    <?php endif; ?>
     <form method="post" id="formId"  novalidate>
       <div class="row">
         <div class="col-md-4 mb-3">
@@ -41,7 +50,7 @@ if (isset($_POST['identifier']))
             echo " is-valid";
           } 
           ?>
-          " name="mail" id="email" placeholder="E-mail" required>
+          " name="mail" id="email" value="<?= e($emailInscription) ?>" placeholder="E-mail" required>
           <div class="invalid-feedback">
              <?php 
                 if (isset($_POST['identifier']) && (!$manager->getUser($_POST['mail'])))
