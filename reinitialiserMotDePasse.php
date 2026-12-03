@@ -37,17 +37,18 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST')
 include __DIR__ . '/include/entete.inc.php';
 ?>
 
-<div class="container">
+<main class="container py-4">
   <?= generationEntete('Nouveau mot de passe', 'Choisissez un nouveau mot de passe sécurisé.') ?>
 
-  <div class="jumbotron">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
     <?php if (isset($erreurs['general'])) : ?>
       <div class="alert alert-danger" role="alert"><?= e($erreurs['general']) ?></div>
     <?php elseif ($message !== '') : ?>
       <div class="alert alert-success" role="alert"><?= e($message) ?></div>
     <?php else : ?>
       <form method="post">
-        <div class="form-group">
+        <div class="mb-3">
           <label for="motDePasse1">Nouveau mot de passe</label>
           <input type="password" class="form-control<?= isset($erreurs['motdepasse1']) ? ' is-invalid' : '' ?>"
             name="motdepasse1" id="motDePasse1" required>
@@ -55,7 +56,7 @@ include __DIR__ . '/include/entete.inc.php';
             <div class="invalid-feedback"><?= e($erreurs['motdepasse1']) ?></div>
           <?php endif; ?>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="motDePasse2">Confirmation du mot de passe</label>
           <input type="password" class="form-control<?= isset($erreurs['motdepasse2']) ? ' is-invalid' : '' ?>"
             name="motdepasse2" id="motDePasse2" required>
@@ -66,7 +67,8 @@ include __DIR__ . '/include/entete.inc.php';
         <button type="submit" class="btn btn-primary">Modifier le mot de passe</button>
       </form>
     <?php endif; ?>
+    </div>
   </div>
-</div>
+</main>
 
 <?php include __DIR__ . '/include/piedDePage.inc.php'; ?>

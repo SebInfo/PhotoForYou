@@ -1,4 +1,4 @@
-<div id="carouselExampleControls" class="carousel slide" data-ride="carousel" data-interval="false">
+<div id="carouselExampleControls" class="carousel slide" data-bs-ride="false">
     
     <div class="carousel-inner">
         <div class="carousel-item active">
@@ -11,17 +11,17 @@
             <img src="images/carrousel/carrousel3.png" class="d-block w-100" alt="...">
         </div>
     </div>
-    <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="sr-only">Previous</span>
-    </a>
-    <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
+        <span class="visually-hidden">Précédente</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="sr-only">Next</span>
-    </a>
+        <span class="visually-hidden">Suivante</span>
+    </button>
 </div>
-<div class="jumbotron ">
+<section class="p-5 my-4 bg-body-tertiary rounded-3">
     <p class="lead">Moins de temps à chercher. Plus de résultats.</p>
     <p class="lead">Découvrez les images qui vous aideront à vous démarquer.</p>
     <p><a class="btn btn-primary btn-lg" href="inscription.php" role="button">Inscrivez vous !</a></p>
-</div>
+</section>

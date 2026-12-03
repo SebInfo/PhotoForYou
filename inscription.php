@@ -103,10 +103,11 @@ if ($erreurs !== [])
 include __DIR__ . '/include/entete.inc.php';
 ?>
 
-<div class="container">
+<main class="container py-4">
   <?= generationEntete('Inscription', "Merci de remplir ce formulaire d'inscription.") ?>
 
-  <div class="jumbotron">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
     <?php if (isset($erreurs['general'])) : ?>
       <div class="alert alert-danger"><?= e($erreurs['general']) ?></div>
     <?php endif; ?>
@@ -117,7 +118,7 @@ include __DIR__ . '/include/entete.inc.php';
         <label for="siteWeb">Ne pas remplir ce champ</label>
         <input type="text" name="siteWeb" id="siteWeb" tabindex="-1" autocomplete="off">
       </div>
-      <div class="form-group row">
+      <div class="row">
         <div class="col-md-4 mb-3">
           <label for="prenom">Prénom</label>
           <input type="text" class="form-control<?= isset($erreurs['prenom']) ? ' is-invalid' : '' ?>"
@@ -127,7 +128,7 @@ include __DIR__ . '/include/entete.inc.php';
         </div>
       </div>
 
-      <div class="form-group row">
+      <div class="row">
         <div class="col-md-4 mb-3">
           <label for="nom">Nom</label>
           <input type="text" class="form-control<?= isset($erreurs['nom']) ? ' is-invalid' : '' ?>"
@@ -137,7 +138,7 @@ include __DIR__ . '/include/entete.inc.php';
         </div>
       </div>
 
-      <div class="form-group row">
+      <div class="row">
         <div class="col-md-4 mb-3">
           <label for="email">Adresse électronique</label>
           <input type="email" class="form-control<?= isset($erreurs['mail']) ? ' is-invalid' : '' ?>"
@@ -147,7 +148,7 @@ include __DIR__ . '/include/entete.inc.php';
         </div>
       </div>
 
-      <div class="form-group row">
+      <div class="row">
         <div class="col-md-4 mb-3">
           <label for="motDePasse1">Votre mot de passe</label>
           <input type="password" class="form-control<?= isset($erreurs['motdepasse1']) ? ' is-invalid' : '' ?>"
@@ -157,7 +158,7 @@ include __DIR__ . '/include/entete.inc.php';
         </div>
       </div>
 
-      <div class="form-group row">
+      <div class="row">
         <div class="col-md-4 mb-3">
           <label for="motDePasse2">Confirmation du mot de passe</label>
           <input type="password" class="form-control<?= isset($erreurs['motdepasse2']) ? ' is-invalid' : '' ?>"
@@ -167,24 +168,20 @@ include __DIR__ . '/include/entete.inc.php';
         </div>
       </div>
 
-      <div class="form-group">
-        <p class="mb-1">Type de compte</p>
+      <fieldset class="mb-3">
+        <legend class="fs-6 mb-1">Type de compte</legend>
         <?php if (isset($erreurs['type'])) : ?>
           <p class="text-danger"><?= e($erreurs['type']) ?></p>
         <?php endif; ?>
-        <div class="btn-group btn-group-toggle" data-toggle="buttons">
-          <label class="btn btn-info<?= $valeurs['type'] === 'client' ? ' active' : '' ?>">
-            <input type="radio" name="choixType" value="client"<?= $valeurs['type'] === 'client' ? ' checked' : '' ?>>
-            Client
-          </label>
-          <label class="btn btn-info<?= $valeurs['type'] === 'photographe' ? ' active' : '' ?>">
-            <input type="radio" name="choixType" value="photographe"<?= $valeurs['type'] === 'photographe' ? ' checked' : '' ?>>
-            Photographe
-          </label>
+        <div>
+          <input type="radio" class="btn-check" name="choixType" id="typeClient" value="client" autocomplete="off"<?= $valeurs['type'] === 'client' ? ' checked' : '' ?>>
+          <label class="btn btn-outline-info" for="typeClient">Client</label>
+          <input type="radio" class="btn-check" name="choixType" id="typePhotographe" value="photographe" autocomplete="off"<?= $valeurs['type'] === 'photographe' ? ' checked' : '' ?>>
+          <label class="btn btn-outline-info" for="typePhotographe">Photographe</label>
         </div>
-      </div>
+      </fieldset>
 
-      <div class="form-group">
+      <div class="mb-3">
         <div class="form-check">
           <input class="form-check-input" type="checkbox" name="emailPromo" id="emailPromo" value="1"<?= $valeurs['emailPromo'] ? ' checked' : '' ?>>
           <label class="form-check-label" for="emailPromo">
@@ -195,8 +192,9 @@ include __DIR__ . '/include/entete.inc.php';
 
       <button type="submit" class="btn btn-primary" name="valider" value="1">Valider</button>
     </form>
+    </div>
   </div>
-</div>
+</main>
 
 <script>
 (function () {

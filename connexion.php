@@ -22,11 +22,12 @@ if (isset($_POST['identifier']))
 }
 
 ?>
-	<div class="container">
+	<main class="container py-4">
   <?php echo generationEntete("Connexion ", "Merci de vous identifier") ?>
-    <div class="jumbotron">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
     <form method="post" id="formId"  novalidate>
-      <div class="form-group row">
+      <div class="row">
         <div class="col-md-4 mb-3">
           <label for="email">Adresse électronique : </label>
           <input type="email" class= "form-control 
@@ -55,7 +56,7 @@ if (isset($_POST['identifier']))
           </div>
         </div>
       </div>
-      <div class="form-group row">
+      <div class="row">
         <div class="col-md-4 mb-3">
           <label for="motDePasse1">Mot de passe :</label>
           <input type="password" class="form-control" name="motdepasse" required>
@@ -67,7 +68,9 @@ if (isset($_POST['identifier']))
       <input type="submit" value="Valider" class="btn btn-primary" name="identifier" />
       <p class="mt-3"><a href="motDePasseOublie.php">Mot de passe oublié ?</a></p>
     </form>
-  </div>
+      </div>
+    </div>
+	</main>
   <script>
   (function() {
     "use strict"

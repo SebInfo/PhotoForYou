@@ -39,16 +39,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
 include __DIR__ . '/include/entete.inc.php';
 ?>
 
-<div class="container">
+<main class="container py-4">
   <?= generationEntete('Mot de passe oublié', 'Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation.') ?>
 
-  <div class="jumbotron">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
     <?php if ($message !== '') : ?>
       <div class="alert alert-success" role="alert"><?= e($message) ?></div>
     <?php endif; ?>
 
     <form method="post" novalidate>
-      <div class="form-group">
+      <div class="mb-3">
         <label for="email">Adresse électronique</label>
         <input type="email" class="form-control<?= $erreur !== '' ? ' is-invalid' : '' ?>"
           name="mail" id="email" value="<?= e($mail) ?>" required>
@@ -58,7 +59,8 @@ include __DIR__ . '/include/entete.inc.php';
       </div>
       <button type="submit" class="btn btn-primary">Envoyer le lien</button>
     </form>
+    </div>
   </div>
-</div>
+</main>
 
 <?php include __DIR__ . '/include/piedDePage.inc.php'; ?>

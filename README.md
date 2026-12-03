@@ -8,6 +8,12 @@ Il sert de base de travail pour aborder les concepts nécessaires au programme.
 
 ## Présentation générale
 
+### Interface
+
+L'interface utilise Bootstrap 5.3.9, chargé depuis le CDN officiel. Bootstrap
+5 ne dépend plus de jQuery : le fichier `bootstrap.bundle.min.js` fournit aussi
+Popper, nécessaire notamment aux menus déroulants.
+
 ### Présentation de la société
 
 La société **AtelierLumière** est un laboratoire photographique professionnel situé à Paris (14ème arrondissement) et créé en 2006. Composé d’une équipe de quatre personnes : *Flippo Raverdi* (dirigeant et photographe), *Sophie Pierre* (partie administrative), *Jean-Marc Tomé et Bernard Guillaume* (retouches et tirages). 

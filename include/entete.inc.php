@@ -7,9 +7,9 @@ require_once __DIR__ . '/initialisation.inc.php';
 <head>
 	<title>PhotoForYou</title>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<!-- Liaison au fichier css de Bootstrap -->
-	<link href="./bootstrap/css/bootstrap.css" rel="stylesheet">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!-- Bootstrap 5.3.9 chargé depuis le CDN officiel -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 	<style>
 		.carousel-item
 		{
@@ -47,6 +47,6 @@ require_once __DIR__ . '/initialisation.inc.php';
   <header>
     
     <?php 
-      include("menu.inc.php"); 
+      include __DIR__ . '/menu.inc.php';
     ?>
   </header>
