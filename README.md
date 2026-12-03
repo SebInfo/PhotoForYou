@@ -159,6 +159,11 @@ pas utiles pour un type de compte sont enregistrées avec la valeur `NULL` :
 - client : `AdresseFacturation` et `Societe` ;
 - photographe : `NomPublic`, `Biographie`, `SiteWebPhotographe` et `Photo`.
 
+La photo de profil du photographe peut être déposée par glisser-déposer ou
+choisie depuis son appareil. Les formats JPG, PNG et WebP sont acceptés jusqu'à
+2 Mo. Le serveur vérifie le contenu réel de l'image et lui attribue un nom
+aléatoire avant de l'enregistrer dans `images/profils`.
+
 La page `profil.php` affiche uniquement les champs du profil connecté, déjà
 préremplis avec les valeurs enregistrées. L'adresse e-mail et le type de compte
 sont visibles mais désactivés : ils ne peuvent pas être modifiés depuis cette

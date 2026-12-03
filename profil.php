@@ -106,7 +106,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     $valeurs['nomPublic'] = is_string($_POST['nomPublic'] ?? null) ? trim($_POST['nomPublic']) : '';
     $valeurs['biographie'] = is_string($_POST['biographie'] ?? null) ? trim($_POST['biographie']) : '';
     $valeurs['siteWebPhotographe'] = is_string($_POST['siteWebPhotographe'] ?? null) ? trim($_POST['siteWebPhotographe']) : '';
-    $valeurs['photo'] = is_string($_POST['photo'] ?? null) ? trim($_POST['photo']) : '';
 
     if (mb_strlen($valeurs['nomPublic']) > 60)
     {
@@ -123,9 +122,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
       $erreurs['siteWebPhotographe'] = 'Le site web doit être une adresse valide de 255 caractères maximum.';
     }
 
-    if ($valeurs['photo'] !== '' && (!preg_match('#^[a-zA-Z0-9_./-]+$#', $valeurs['photo']) || str_contains($valeurs['photo'], '..') || mb_strlen($valeurs['photo']) > 145))
+    $fichierPhoto = $_FILES['photo'] ?? null;
+
+    if (is_array($fichierPhoto) && $fichierPhoto['error'] !== UPLOAD_ERR_NO_FILE)
     {
-      $erreurs['photo'] = 'Le chemin de la photo doit être relatif, sans espaces ni "..", et limité à 145 caractères.';
+      if ($fichierPhoto['error'] !== UPLOAD_ERR_OK)
+      {
+        $erreurs['photo'] = 'Le téléversement a échoué. Vérifiez la taille du fichier et réessayez.';
+      }
+      elseif ($fichierPhoto['size'] > 2 * 1024 * 1024)
+      {
+        $erreurs['photo'] = 'La photo ne doit pas dépasser 2 Mo.';
+      }
+      else
+      {
+        $informationsImage = @getimagesize($fichierPhoto['tmp_name']);
+        $typesAutorises = [
+          IMAGETYPE_JPEG => 'jpg',
+          IMAGETYPE_PNG => 'png',
+          IMAGETYPE_WEBP => 'webp'
+        ];
+
+        if ($informationsImage === false || !isset($typesAutorises[$informationsImage[2]]))
+        {
+          $erreurs['photo'] = 'Choisissez une image au format JPG, PNG ou WebP.';
+        }
+      }
+    }
+  }
+
+  if ($erreurs === [])
+  {
+    if ($typeCompte === 'photographe' && isset($fichierPhoto) && is_array($fichierPhoto) && $fichierPhoto['error'] === UPLOAD_ERR_OK)
+    {
+      $dossierPhotos = __DIR__ . '/images/profils';
+
+      if (!is_dir($dossierPhotos) && !mkdir($dossierPhotos, 0755, true) && !is_dir($dossierPhotos))
+      {
+        $erreurs['photo'] = 'Le dossier des photos de profil ne peut pas être créé.';
+      }
+      else
+      {
+        $extension = $typesAutorises[$informationsImage[2]];
+        $nomFichier = bin2hex(random_bytes(16)) . '.' . $extension;
+        $cheminPhoto = $dossierPhotos . '/' . $nomFichier;
+
+        if (!move_uploaded_file($fichierPhoto['tmp_name'], $cheminPhoto))
+        {
+          $erreurs['photo'] = 'La photo n’a pas pu être enregistrée. Réessayez.';
+        }
+        else
+        {
+          $valeurs['photo'] = 'images/profils/' . $nomFichier;
+        }
+      }
     }
   }
 
@@ -209,7 +259,7 @@ include __DIR__ . '/include/entete.inc.php';
         </section>
       <?php endif; ?>
 
-      <form method="post" novalidate>
+      <form method="post" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="jetonCsrf" value="<?= e($jetonCsrf) ?>">
 
         <fieldset class="border rounded-3 p-3 mb-4">
@@ -279,11 +329,17 @@ include __DIR__ . '/include/entete.inc.php';
             <?php endif; ?>
           </div>
           <div class="mb-3">
-            <label for="photo" class="form-label">Chemin de la photo de profil</label>
-            <input type="text" class="form-control<?= isset($erreurs['photo']) ? ' is-invalid' : '' ?>" name="photo" id="photo" value="<?= e($valeurs['photo']) ?>" maxlength="145" placeholder="images/profils/mon-portrait.jpg">
-            <div class="form-text">L’envoi de fichier sera ajouté plus tard. Indiquez pour l’instant un chemin relatif vers une image du site.</div>
+            <label for="photo" class="form-label">Photo de profil</label>
+            <div id="zoneDepotPhoto" class="border border-2 border-dashed rounded-3 p-4 text-center bg-body-tertiary" tabindex="0" role="button" aria-describedby="aidePhoto">
+              <img id="apercuPhoto" class="rounded-circle object-fit-cover mb-3<?= $valeurs['photo'] === '' ? ' d-none' : '' ?>" src="<?= e($valeurs['photo']) ?>" alt="Aperçu de la photo de profil" width="120" height="120">
+              <p class="mb-1 fw-semibold">Glissez une photo ici</p>
+              <p class="text-body-secondary mb-3">ou choisissez une image sur votre appareil</p>
+              <label for="photo" class="btn btn-outline-primary">Choisir une photo</label>
+              <input type="file" class="visually-hidden<?= isset($erreurs['photo']) ? ' is-invalid' : '' ?>" name="photo" id="photo" accept="image/jpeg,image/png,image/webp">
+            </div>
+            <div id="aidePhoto" class="form-text">JPG, PNG ou WebP, 2 Mo maximum. La photo actuelle est conservée si vous n’en choisissez pas une nouvelle.</div>
             <?php if (isset($erreurs['photo'])) : ?>
-              <div class="invalid-feedback"><?= e($erreurs['photo']) ?></div>
+              <div class="text-danger small mt-1"><?= e($erreurs['photo']) ?></div>
             <?php endif; ?>
           </div>
         <?php endif; ?>
@@ -321,5 +377,53 @@ include __DIR__ . '/include/entete.inc.php';
     </div>
   </div>
 </main>
+
+<script>
+(function () {
+  'use strict';
+
+  var zoneDepot = document.getElementById('zoneDepotPhoto');
+  var champPhoto = document.getElementById('photo');
+  var apercuPhoto = document.getElementById('apercuPhoto');
+
+  if (zoneDepot && champPhoto && apercuPhoto) {
+    function afficherApercu(fichier) {
+      if (fichier && fichier.type.indexOf('image/') === 0) {
+        apercuPhoto.src = URL.createObjectURL(fichier);
+        apercuPhoto.classList.remove('d-none');
+      }
+    }
+
+    champPhoto.addEventListener('change', function () {
+      afficherApercu(champPhoto.files[0]);
+    });
+
+    zoneDepot.addEventListener('click', function (evenement) {
+      if (evenement.target.tagName !== 'LABEL') {
+        champPhoto.click();
+      }
+    });
+
+    zoneDepot.addEventListener('dragover', function (evenement) {
+      evenement.preventDefault();
+      zoneDepot.classList.add('border-primary', 'bg-primary-subtle');
+    });
+
+    zoneDepot.addEventListener('dragleave', function () {
+      zoneDepot.classList.remove('border-primary', 'bg-primary-subtle');
+    });
+
+    zoneDepot.addEventListener('drop', function (evenement) {
+      evenement.preventDefault();
+      zoneDepot.classList.remove('border-primary', 'bg-primary-subtle');
+
+      if (evenement.dataTransfer.files.length > 0) {
+        champPhoto.files = evenement.dataTransfer.files;
+        afficherApercu(champPhoto.files[0]);
+      }
+    });
+  }
+}());
+</script>
 
 <?php include __DIR__ . '/include/piedDePage.inc.php'; ?>
