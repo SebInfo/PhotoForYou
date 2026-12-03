@@ -1,6 +1,12 @@
 <?php
 $habilitation = $_SESSION['habilitation'] ?? 'V';
 $menus = organiserMenus($manager->getMenusParHabilitation($habilitation));
+$utilisateurConnecte = null;
+
+if (!empty($_SESSION['login']) && isset($_SESSION['idUtilisateur']))
+{
+    $utilisateurConnecte = $manager->getUtilisateurParId((int) $_SESSION['idUtilisateur']);
+}
 ?>
 <nav class="navbar navbar-expand-md navbar-dark sticky-top bg-dark">
     <a class="navbar-brand" href="index.php">PhotoForYou</a>
@@ -47,9 +53,20 @@ $menus = organiserMenus($manager->getMenusParHabilitation($habilitation));
                     <a class="btn btn-primary" href="connexion.php">S'identifier</a>
                 </div>
             <?php else : ?>
-                <form method="post" class="d-grid">
-                    <button type="submit" class="btn btn-outline-light text-nowrap" name="deconnexion" value="1">Déconnexion</button>
-                </form>
+                <div class="d-flex align-items-center gap-2">
+                    <?php if ($utilisateurConnecte !== false && $utilisateurConnecte !== null && $utilisateurConnecte->getPhoto() !== null) : ?>
+                        <a href="profil.php" class="d-inline-flex align-items-center" aria-label="Ouvrir mon profil">
+                            <img src="<?= e($utilisateurConnecte->getPhoto()) ?>" alt="Ma photo de profil" class="rounded-circle object-fit-cover border border-2 border-light" width="40" height="40">
+                        </a>
+                    <?php elseif ($utilisateurConnecte !== false && $utilisateurConnecte !== null) : ?>
+                        <a href="profil.php" class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center text-decoration-none" style="width: 40px; height: 40px;" aria-label="Ouvrir mon profil">
+                            <?= e(mb_strtoupper(mb_substr($utilisateurConnecte->getPrenom(), 0, 1))) ?>
+                        </a>
+                    <?php endif; ?>
+                    <form method="post" class="d-grid">
+                        <button type="submit" class="btn btn-outline-light text-nowrap" name="deconnexion" value="1">Déconnexion</button>
+                    </form>
+                </div>
             <?php endif; ?>
         </div>
     </div>
