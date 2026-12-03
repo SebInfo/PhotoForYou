@@ -9,6 +9,9 @@ class User
 	private $_mail;
 	private $_mdp;
 	private $_credit;
+	private $_abonnement = null;
+	private $_dateDebutAbonnement = null;
+	private $_essaiUtilise = false;
 	private $_photo = null;
 	private $_adresseFacturation = null;
 	private $_societe = null;
@@ -69,6 +72,21 @@ class User
 	public function getMdp()
 	{
 		return $this->_mdp;
+	}
+
+	public function getAbonnement()
+	{
+		return $this->_abonnement;
+	}
+
+	public function getDateDebutAbonnement()
+	{
+		return $this->_dateDebutAbonnement;
+	}
+
+	public function getEssaiUtilise()
+	{
+		return $this->_essaiUtilise;
 	}
 
 	public function getPhoto()
@@ -149,6 +167,21 @@ class User
 	public function setMdp($mdp)
 	{
 		$this->_mdp = $mdp;
+	}
+
+	public function setAbonnement($abonnement)
+	{
+		$this->_abonnement = $abonnement;
+	}
+
+	public function setDateDebutAbonnement($dateDebutAbonnement)
+	{
+		$this->_dateDebutAbonnement = $dateDebutAbonnement;
+	}
+
+	public function setEssaiUtilise($essaiUtilise)
+	{
+		$this->_essaiUtilise = (bool) $essaiUtilise;
 	}
 
 	public function setPhoto($photo)

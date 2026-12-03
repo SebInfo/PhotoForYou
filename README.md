@@ -179,6 +179,20 @@ directement en base. La page est réservée aux clients connectés et protège s
 requête POST avec un jeton CSRF. Pour une base existante, exécuter une fois
 `BDDExport/migration_credits_clients.sql`.
 
+## Abonnements clients
+
+Le menu **Tarifs** ouvre la page `abonnements.php` pour les clients connectés.
+Les formules sont simulées : aucun paiement réel ni donnée bancaire ne sont
+utilisés.
+
+- **Essai** : 0 €, 5 crédits, utilisable une seule fois ;
+- **Découverte** : 9 €, 20 crédits et 20 % de remise ;
+- **Pro** : 19 €, 60 crédits et 30 % de remise.
+
+L'activation ajoute les crédits de la formule au solde et enregistre l'offre
+active. Le renouvellement est manuel. Pour une base existante, exécuter une
+fois `BDDExport/migration_abonnements_clients.sql`.
+
 ## Mot de passe oublié
 
 La page `motDePasseOublie.php` crée un lien à usage unique, valable une heure.

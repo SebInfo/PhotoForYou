@@ -28,7 +28,7 @@ class UserManager
 	public function getUser($sonMail)
 	{
 		$q = $this->_db->prepare(
-			'SELECT id_user AS Id, Nom, Prenom, Mail, Mdp, Type, Credit, Photo, AdresseFacturation, Societe, NomPublic, Biographie, SiteWebPhotographe FROM users WHERE Mail = :mail'
+			'SELECT id_user AS Id, Nom, Prenom, Mail, Mdp, Type, Credit, Abonnement, DateDebutAbonnement, EssaiUtilise, Photo, AdresseFacturation, Societe, NomPublic, Biographie, SiteWebPhotographe FROM users WHERE Mail = :mail'
 		);
 		$q->execute([':mail' => $sonMail]);
 		$userInfo = $q->fetch(PDO::FETCH_ASSOC);
@@ -51,7 +51,7 @@ class UserManager
 	public function getUtilisateurParId($idUtilisateur)
 	{
 		$requete = $this->_db->prepare(
-			'SELECT id_user AS Id, Nom, Prenom, Mail, Mdp, Type, Credit, Photo, AdresseFacturation, Societe, NomPublic, Biographie, SiteWebPhotographe FROM users WHERE id_user = :idUtilisateur'
+			'SELECT id_user AS Id, Nom, Prenom, Mail, Mdp, Type, Credit, Abonnement, DateDebutAbonnement, EssaiUtilise, Photo, AdresseFacturation, Societe, NomPublic, Biographie, SiteWebPhotographe FROM users WHERE id_user = :idUtilisateur'
 		);
 		$requete->execute([':idUtilisateur' => $idUtilisateur]);
 		$userInfo = $requete->fetch(PDO::FETCH_ASSOC);
@@ -135,6 +135,41 @@ class UserManager
 		);
 		$requete->execute([
 			':nombreCredits' => $nombreCredits,
+			':idUtilisateur' => $idUtilisateur
+		]);
+	}
+
+	/**
+	 * Active un abonnement et crédite le compte associé.
+	 *
+	 * @param int $idUtilisateur Identifiant du client.
+	 * @param string $abonnement Code de l'offre choisie.
+	 * @param int $nombreCredits Crédits attribués par l'offre.
+	 * @param bool $estEssai Indique si l'offre active l'essai unique.
+	 * @return void
+	 */
+	public function activerAbonnement($idUtilisateur, $abonnement, $nombreCredits, $estEssai)
+	{
+		$idUtilisateur = (int) $idUtilisateur;
+		$nombreCredits = (int) $nombreCredits;
+
+		if ($idUtilisateur < 1 || $nombreCredits < 1)
+		{
+			throw new InvalidArgumentException('Les informations de l’abonnement sont invalides.');
+		}
+
+		$requete = $this->_db->prepare(
+			'UPDATE users
+			 SET Credit = Credit + :nombreCredits,
+				 Abonnement = :abonnement,
+				 DateDebutAbonnement = CURDATE(),
+				 EssaiUtilise = CASE WHEN :estEssai = 1 THEN 1 ELSE EssaiUtilise END
+			 WHERE id_user = :idUtilisateur'
+		);
+		$requete->execute([
+			':nombreCredits' => $nombreCredits,
+			':abonnement' => $abonnement,
+			':estEssai' => $estEssai ? 1 : 0,
 			':idUtilisateur' => $idUtilisateur
 		]);
 	}

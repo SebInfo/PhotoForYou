@@ -193,12 +193,19 @@ include __DIR__ . '/include/entete.inc.php';
       <p class="text-body-secondary">Compte <?= e($typeCompte) ?> : seuls les champs utiles à ce profil sont proposés.</p>
 
       <?php if ($typeCompte === 'client') : ?>
+        <?php $libellesAbonnements = ['essai' => 'Essai', 'decouverte' => 'Découverte', 'pro' => 'Pro']; ?>
         <section class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 rounded-3 bg-primary-subtle p-3 mb-4">
           <div>
             <span class="d-block text-body-secondary small">Solde de crédits</span>
             <strong class="fs-3 text-primary"><?= (int) $utilisateur->getCredit() ?> crédit<?= (int) $utilisateur->getCredit() > 1 ? 's' : '' ?></strong>
+            <?php if ($utilisateur->getAbonnement() !== null) : ?>
+              <span class="d-block small">Abonnement actif : <?= e($libellesAbonnements[$utilisateur->getAbonnement()] ?? 'Inconnu') ?></span>
+            <?php endif; ?>
           </div>
-          <a class="btn btn-primary" href="acheterCredits.php">Acheter des crédits</a>
+          <div class="d-flex flex-column flex-sm-row gap-2">
+            <a class="btn btn-primary" href="acheterCredits.php">Acheter des crédits</a>
+            <a class="btn btn-outline-primary" href="abonnements.php">Voir les tarifs</a>
+          </div>
         </section>
       <?php endif; ?>
 
