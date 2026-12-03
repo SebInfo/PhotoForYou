@@ -63,7 +63,6 @@ INSERT INTO `menu` (`idMenu`, `nomMenu`, `Lien`, `Habilitation`) VALUES
 (31, 'Google Map', 'emplacement.php', 'ACPV'),
 (51, 'Modifier le profil', 'profil.php', 'CP'),
 (52, 'Supprimer un utilisateur', 'suprUser.php', 'A'),
-(53, 'Consultation du profil', 'consulProfil.php', 'ACP'),
 (54, 'Supprimer mon profil', 'supprMonProfil.php', 'CPA');
 
 --

@@ -26,6 +26,8 @@ if (!in_array($typeCompte, ['client', 'photographe'], true))
 }
 
 $valeurs = [
+  'nom' => (string) $utilisateur->getNom(),
+  'prenom' => (string) $utilisateur->getPrenom(),
   'adresseFacturation' => (string) ($utilisateur->getAdresseFacturation() ?? ''),
   'societe' => (string) ($utilisateur->getSociete() ?? ''),
   'nomPublic' => (string) ($utilisateur->getNomPublic() ?? ''),
@@ -37,12 +39,51 @@ $erreurs = [];
 $jetonCsrf = creerJetonCsrf();
 $messageSucces = $_SESSION['messageProfil'] ?? '';
 unset($_SESSION['messageProfil']);
+$motDePasseActuel = '';
+$nouveauMotDePasse = '';
+$confirmationMotDePasse = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST')
 {
   if (!jetonCsrfValide($_POST['jetonCsrf'] ?? null))
   {
     $erreurs['general'] = 'Le formulaire a expiré. Rechargez la page et réessayez.';
+  }
+
+  $valeurs['nom'] = is_string($_POST['nom'] ?? null) ? trim($_POST['nom']) : '';
+  $valeurs['prenom'] = is_string($_POST['prenom'] ?? null) ? trim($_POST['prenom']) : '';
+
+  if (!preg_match("/^[\\p{L}][\\p{L}' -]{0,29}$/u", $valeurs['prenom']))
+  {
+    $erreurs['prenom'] = 'Le prénom doit contenir entre 1 et 30 lettres, espaces, apostrophes ou tirets.';
+  }
+
+  if (!preg_match("/^[\\p{L}][\\p{L}' -]{0,29}$/u", $valeurs['nom']))
+  {
+    $erreurs['nom'] = 'Le nom doit contenir entre 1 et 30 lettres, espaces, apostrophes ou tirets.';
+  }
+
+  $motDePasseActuel = is_string($_POST['motDePasseActuel'] ?? null) ? $_POST['motDePasseActuel'] : '';
+  $nouveauMotDePasse = is_string($_POST['nouveauMotDePasse'] ?? null) ? $_POST['nouveauMotDePasse'] : '';
+  $confirmationMotDePasse = is_string($_POST['confirmationMotDePasse'] ?? null) ? $_POST['confirmationMotDePasse'] : '';
+  $modificationMotDePasse = $motDePasseActuel !== '' || $nouveauMotDePasse !== '' || $confirmationMotDePasse !== '';
+
+  if ($modificationMotDePasse)
+  {
+    if ($motDePasseActuel === '' || !password_verify($motDePasseActuel, $utilisateur->getMdp()))
+    {
+      $erreurs['motDePasseActuel'] = 'Le mot de passe actuel est incorrect.';
+    }
+
+    if (!preg_match('/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/', $nouveauMotDePasse))
+    {
+      $erreurs['nouveauMotDePasse'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.';
+    }
+
+    if ($nouveauMotDePasse !== $confirmationMotDePasse)
+    {
+      $erreurs['confirmationMotDePasse'] = 'Les deux mots de passe ne sont pas identiques.';
+    }
   }
 
   if ($typeCompte === 'client')
@@ -90,6 +131,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
 
   if ($erreurs === [])
   {
+    $utilisateur->hydrate([
+      'Nom' => $valeurs['nom'],
+      'Prenom' => $valeurs['prenom']
+    ]);
+
     if ($typeCompte === 'client')
     {
       $utilisateur->hydrate([
@@ -114,7 +160,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     }
 
     $manager->mettreAJourProfil($utilisateur);
-    $_SESSION['messageProfil'] = 'Votre profil a été enregistré.';
+    if ($modificationMotDePasse)
+    {
+      $manager->modifierMotDePasse($utilisateur->getId(), $nouveauMotDePasse);
+      $_SESSION['messageProfil'] = 'Votre profil et votre mot de passe ont été enregistrés.';
+    }
+    else
+    {
+      $_SESSION['messageProfil'] = 'Votre profil a été enregistré.';
+    }
     header('Location: profil.php');
     exit;
   }
@@ -140,6 +194,35 @@ include __DIR__ . '/include/entete.inc.php';
 
       <form method="post" novalidate>
         <input type="hidden" name="jetonCsrf" value="<?= e($jetonCsrf) ?>">
+
+        <fieldset class="border rounded-3 p-3 mb-4">
+          <legend class="float-none w-auto px-2 fs-6">Informations du compte</legend>
+          <p class="small text-body-secondary">Le nom et le prénom peuvent être modifiés. L’adresse e-mail et le type de compte sont définis lors de l'inscription.</p>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="prenom" class="form-label">Prénom</label>
+              <input type="text" class="form-control<?= isset($erreurs['prenom']) ? ' is-invalid' : '' ?>" name="prenom" id="prenom" value="<?= e($valeurs['prenom']) ?>" minlength="1" maxlength="30" required>
+              <?php if (isset($erreurs['prenom'])) : ?>
+                <div class="invalid-feedback"><?= e($erreurs['prenom']) ?></div>
+              <?php endif; ?>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="nom" class="form-label">Nom</label>
+              <input type="text" class="form-control<?= isset($erreurs['nom']) ? ' is-invalid' : '' ?>" name="nom" id="nom" value="<?= e($valeurs['nom']) ?>" minlength="1" maxlength="30" required>
+              <?php if (isset($erreurs['nom'])) : ?>
+                <div class="invalid-feedback"><?= e($erreurs['nom']) ?></div>
+              <?php endif; ?>
+            </div>
+            <div class="col-12 col-md-8">
+              <label for="mail" class="form-label">Adresse électronique</label>
+              <input type="email" class="form-control bg-body-secondary" id="mail" value="<?= e($utilisateur->getMail()) ?>" disabled>
+            </div>
+            <div class="col-12 col-md-4">
+              <label for="typeCompte" class="form-label">Type de compte</label>
+              <input type="text" class="form-control bg-body-secondary" id="typeCompte" value="<?= e(ucfirst($typeCompte)) ?>" disabled>
+            </div>
+          </div>
+        </fieldset>
 
         <?php if ($typeCompte === 'client') : ?>
           <div class="mb-3">
@@ -188,7 +271,35 @@ include __DIR__ . '/include/entete.inc.php';
           </div>
         <?php endif; ?>
 
-        <button type="submit" class="btn btn-primary">Enregistrer mon profil</button>
+        <fieldset class="border rounded-3 p-3 mt-4">
+          <legend class="float-none w-auto px-2 fs-6">Modifier le mot de passe <span class="text-body-secondary fw-normal">(facultatif)</span></legend>
+          <p class="small text-body-secondary">Laissez ces champs vides si vous ne souhaitez pas changer de mot de passe.</p>
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="motDePasseActuel" class="form-label">Mot de passe actuel</label>
+              <input type="password" class="form-control<?= isset($erreurs['motDePasseActuel']) ? ' is-invalid' : '' ?>" name="motDePasseActuel" id="motDePasseActuel" autocomplete="current-password">
+              <?php if (isset($erreurs['motDePasseActuel'])) : ?>
+                <div class="invalid-feedback"><?= e($erreurs['motDePasseActuel']) ?></div>
+              <?php endif; ?>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="nouveauMotDePasse" class="form-label">Nouveau mot de passe</label>
+              <input type="password" class="form-control<?= isset($erreurs['nouveauMotDePasse']) ? ' is-invalid' : '' ?>" name="nouveauMotDePasse" id="nouveauMotDePasse" autocomplete="new-password">
+              <?php if (isset($erreurs['nouveauMotDePasse'])) : ?>
+                <div class="invalid-feedback"><?= e($erreurs['nouveauMotDePasse']) ?></div>
+              <?php endif; ?>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="confirmationMotDePasse" class="form-label">Confirmer le nouveau mot de passe</label>
+              <input type="password" class="form-control<?= isset($erreurs['confirmationMotDePasse']) ? ' is-invalid' : '' ?>" name="confirmationMotDePasse" id="confirmationMotDePasse" autocomplete="new-password">
+              <?php if (isset($erreurs['confirmationMotDePasse'])) : ?>
+                <div class="invalid-feedback"><?= e($erreurs['confirmationMotDePasse']) ?></div>
+              <?php endif; ?>
+            </div>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary mt-4">Enregistrer les modifications</button>
       </form>
     </div>
   </div>

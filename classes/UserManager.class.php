@@ -71,7 +71,9 @@ class UserManager
 	{
 		$requete = $this->_db->prepare(
 			'UPDATE users
-			 SET Photo = :photo,
+			 SET Nom = :nom,
+				 Prenom = :prenom,
+				 Photo = :photo,
 				 AdresseFacturation = :adresseFacturation,
 				 Societe = :societe,
 				 NomPublic = :nomPublic,
@@ -80,6 +82,8 @@ class UserManager
 			 WHERE id_user = :idUtilisateur'
 		);
 		$requete->execute([
+			':nom' => $user->getNom(),
+			':prenom' => $user->getPrenom(),
 			':photo' => $user->getPhoto(),
 			':adresseFacturation' => $user->getAdresseFacturation(),
 			':societe' => $user->getSociete(),
@@ -87,6 +91,22 @@ class UserManager
 			':biographie' => $user->getBiographie(),
 			':siteWebPhotographe' => $user->getSiteWebPhotographe(),
 			':idUtilisateur' => $user->getId()
+		]);
+	}
+
+	/**
+	 * Modifie le mot de passe d'un utilisateur.
+	 *
+	 * @param int $idUtilisateur Identifiant de l'utilisateur.
+	 * @param string $motDePasse Nouveau mot de passe en clair.
+	 * @return void
+	 */
+	public function modifierMotDePasse($idUtilisateur, $motDePasse)
+	{
+		$requete = $this->_db->prepare('UPDATE users SET Mdp = :motDePasse WHERE id_user = :idUtilisateur');
+		$requete->execute([
+			':motDePasse' => password_hash($motDePasse, PASSWORD_DEFAULT),
+			':idUtilisateur' => $idUtilisateur
 		]);
 	}
 

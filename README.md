@@ -159,9 +159,14 @@ pas utiles pour un type de compte sont enregistrées avec la valeur `NULL` :
 - client : `AdresseFacturation` et `Societe` ;
 - photographe : `NomPublic`, `Biographie`, `SiteWebPhotographe` et `Photo`.
 
-La page `profil.php` affiche uniquement les champs du profil connecté. Elle est
-protégée par la connexion et un jeton CSRF. Pour une base existante, exécuter
-une fois `BDDExport/migration_profils_utilisateurs.sql`.
+La page `profil.php` affiche uniquement les champs du profil connecté, déjà
+préremplis avec les valeurs enregistrées. L'adresse e-mail et le type de compte
+sont visibles mais désactivés : ils ne peuvent pas être modifiés depuis cette
+page. Le mot de passe peut être changé après saisie du mot de passe actuel.
+
+Cette page est protégée par la connexion et un jeton CSRF. Pour une base
+existante, exécuter une fois `BDDExport/migration_profils_utilisateurs.sql`,
+puis `BDDExport/migration_gestion_profil.sql`.
 
 ## Mot de passe oublié
 
