@@ -79,6 +79,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
   }
 }
 
+if ($erreurs !== [])
+{
+  http_response_code(422);
+}
+
 include __DIR__ . '/include/entete.inc.php';
 ?>
 
