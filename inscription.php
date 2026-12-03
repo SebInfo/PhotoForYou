@@ -105,7 +105,7 @@ if ($erreurs !== [])
 include __DIR__ . '/include/entete.inc.php';
 ?>
 
-<main class="container py-5 mt-4">
+<main class="container py-5">
   <?= generationEntete('Inscription', "Merci de remplir ce formulaire d'inscription.") ?>
 
   <div class="row justify-content-center">
