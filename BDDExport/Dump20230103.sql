@@ -63,7 +63,7 @@ CREATE TABLE `users` (
   `Prenom` varchar(30) NOT NULL,
   `Type` varchar(30) NOT NULL,
   `Mail` varchar(50) NOT NULL,
-  `Mdp` varchar(32) NOT NULL,
+  `Mdp` varchar(255) NOT NULL,
   `Credit` int(11) NOT NULL DEFAULT '0',
   `Photo` varchar(145) DEFAULT NULL,
   PRIMARY KEY (`id_user`),

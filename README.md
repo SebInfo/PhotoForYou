@@ -78,4 +78,17 @@ Le photographe fixe le prix de vente en nombre de crédit. (minimum 2 crédits-m
 - Gestion du contenu informationnel
 - Gestion du catalogue
 
+## Mise à jour de sécurité des mots de passe
+
+Les nouveaux comptes utilisent maintenant les fonctions PHP `password_hash()` et
+`password_verify()` à la place de MD5.
+
+Pour une base de données déjà installée, exécuter une fois le fichier
+`BDDExport/migration_mot_de_passe_moderne.sql` afin d'agrandir la colonne
+`Mdp`.
+
+Les anciens mots de passe MD5 ne peuvent pas être convertis en mots de passe
+modernes. Les comptes existants doivent donc être recréés ou leurs mots de
+passe réinitialisés.
+
 

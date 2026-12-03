@@ -5,7 +5,7 @@ if (isset($_POST['identifier']))
   if ($utilisateur=$manager->getUser($_POST['mail']))
   {
 
-    if ($utilisateur->getMdp() == md5($_POST['motdepasse']))
+    if (password_verify($_POST['motdepasse'], $utilisateur->getMdp()))
     {
       session_start ();
       $_SESSION['login'] = true;
