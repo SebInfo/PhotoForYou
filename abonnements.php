@@ -41,6 +41,11 @@ $offres = [
   ]
 ];
 $choix = 'decouverte';
+
+if (is_string($_GET['offre'] ?? null) && isset($offres[$_GET['offre']]))
+{
+  $choix = $_GET['offre'];
+}
 $erreurs = [];
 $jetonCsrf = creerJetonCsrf();
 $messageSucces = $_SESSION['messageAbonnement'] ?? '';
