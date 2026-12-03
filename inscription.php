@@ -105,95 +105,95 @@ if ($erreurs !== [])
 include __DIR__ . '/include/entete.inc.php';
 ?>
 
-<main class="container py-4">
+<main class="container py-5 mt-4">
   <?= generationEntete('Inscription', "Merci de remplir ce formulaire d'inscription.") ?>
 
-  <div class="card shadow-sm">
-    <div class="card-body p-4">
-    <?php if (isset($erreurs['general'])) : ?>
-      <div class="alert alert-danger"><?= e($erreurs['general']) ?></div>
-    <?php endif; ?>
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-body p-4 p-md-5">
+          <h2 class="h4 mb-4">Vos informations</h2>
+          <?php if (isset($erreurs['general'])) : ?>
+            <div class="alert alert-danger" role="alert"><?= e($erreurs['general']) ?></div>
+          <?php endif; ?>
 
-    <form method="post" id="form" novalidate>
-      <input type="hidden" name="jetonCsrf" value="<?= e($jetonCsrf) ?>">
-      <div class="d-none" aria-hidden="true">
-        <label for="siteWeb">Ne pas remplir ce champ</label>
-        <input type="text" name="siteWeb" id="siteWeb" tabindex="-1" autocomplete="off">
-      </div>
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label for="prenom">Prénom</label>
-          <input type="text" class="form-control<?= isset($erreurs['prenom']) ? ' is-invalid' : '' ?>"
-            name="prenom" id="prenom" value="<?= e($valeurs['prenom']) ?>"
-            minlength="1" maxlength="30" placeholder="Votre prénom" required>
-          <div class="invalid-feedback"><?= e($erreurs['prenom'] ?? 'Le prénom est obligatoire.') ?></div>
+          <form method="post" id="form" class="row g-3" novalidate>
+            <input type="hidden" name="jetonCsrf" value="<?= e($jetonCsrf) ?>">
+            <div class="d-none" aria-hidden="true">
+              <label for="siteWeb">Ne pas remplir ce champ</label>
+              <input type="text" name="siteWeb" id="siteWeb" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="prenom" class="form-label">Prénom</label>
+              <input type="text" class="form-control<?= isset($erreurs['prenom']) ? ' is-invalid' : '' ?>"
+                name="prenom" id="prenom" value="<?= e($valeurs['prenom']) ?>"
+                minlength="1" maxlength="30" placeholder="Votre prénom" required>
+              <div class="invalid-feedback"><?= e($erreurs['prenom'] ?? 'Le prénom est obligatoire.') ?></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="nom" class="form-label">Nom</label>
+              <input type="text" class="form-control<?= isset($erreurs['nom']) ? ' is-invalid' : '' ?>"
+                name="nom" id="nom" value="<?= e($valeurs['nom']) ?>"
+                minlength="1" maxlength="30" placeholder="Votre nom" required>
+              <div class="invalid-feedback"><?= e($erreurs['nom'] ?? 'Le nom est obligatoire.') ?></div>
+            </div>
+
+            <div class="col-12">
+              <label for="email" class="form-label">Adresse électronique</label>
+              <input type="email" class="form-control<?= isset($erreurs['mail']) ? ' is-invalid' : '' ?>"
+                name="mail" id="email" value="<?= e($valeurs['mail']) ?>" placeholder="nom@exemple.fr" maxlength="50" required aria-describedby="emailHelp">
+              <div id="emailHelp" class="form-text">Nous ne partagerons pas votre e-mail.</div>
+              <div class="invalid-feedback"><?= e($erreurs['mail'] ?? 'Vous devez fournir une adresse e-mail valide.') ?></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="motDePasse1" class="form-label">Mot de passe</label>
+              <input type="password" class="form-control<?= isset($erreurs['motdepasse1']) ? ' is-invalid' : '' ?>"
+                name="motdepasse1" id="motDePasse1"
+                pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required aria-describedby="motDePasseAide">
+              <div class="invalid-feedback"><?= e($erreurs['motdepasse1'] ?? 'Au moins 8 caractères, une majuscule, une minuscule et un chiffre.') ?></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="motDePasse2" class="form-label">Confirmer le mot de passe</label>
+              <input type="password" class="form-control<?= isset($erreurs['motdepasse2']) ? ' is-invalid' : '' ?>"
+                name="motdepasse2" id="motDePasse2"
+                pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required>
+              <div class="invalid-feedback" id="motdepasseErreur"><?= e($erreurs['motdepasse2'] ?? '') ?></div>
+            </div>
+            <div class="col-12">
+              <div id="motDePasseAide" class="form-text">8 caractères minimum, avec une majuscule, une minuscule et un chiffre.</div>
+            </div>
+
+            <fieldset class="col-12">
+              <legend class="fs-6 mb-2">Type de compte</legend>
+              <?php if (isset($erreurs['type'])) : ?>
+                <p class="text-danger mb-2"><?= e($erreurs['type']) ?></p>
+              <?php endif; ?>
+              <div class="d-grid d-sm-flex gap-2">
+                <input type="radio" class="btn-check" name="choixType" id="typeClient" value="client" autocomplete="off"<?= $valeurs['type'] === 'client' ? ' checked' : '' ?>>
+                <label class="btn btn-outline-primary flex-fill py-2" for="typeClient">Client</label>
+                <input type="radio" class="btn-check" name="choixType" id="typePhotographe" value="photographe" autocomplete="off"<?= $valeurs['type'] === 'photographe' ? ' checked' : '' ?>>
+                <label class="btn btn-outline-primary flex-fill py-2" for="typePhotographe">Photographe</label>
+              </div>
+            </fieldset>
+
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="emailPromo" id="emailPromo" value="1"<?= $valeurs['emailPromo'] ? ' checked' : '' ?>>
+                <label class="form-check-label" for="emailPromo">
+                  Oui, je veux recevoir des sources d’inspiration visuelles, des offres spéciales et autres communications par e-mail.
+                </label>
+              </div>
+            </div>
+
+            <div class="col-12 d-grid mt-2">
+              <button type="submit" class="btn btn-primary btn-lg" name="valider" value="1">Créer mon compte</button>
+            </div>
+          </form>
         </div>
       </div>
-
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label for="nom">Nom</label>
-          <input type="text" class="form-control<?= isset($erreurs['nom']) ? ' is-invalid' : '' ?>"
-            name="nom" id="nom" value="<?= e($valeurs['nom']) ?>"
-            minlength="1" maxlength="30" placeholder="Votre nom" required>
-          <div class="invalid-feedback"><?= e($erreurs['nom'] ?? 'Le nom est obligatoire.') ?></div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label for="email">Adresse électronique</label>
-          <input type="email" class="form-control<?= isset($erreurs['mail']) ? ' is-invalid' : '' ?>"
-            name="mail" id="email" value="<?= e($valeurs['mail']) ?>" placeholder="Courriel" maxlength="50" required>
-          <small id="emailHelp" class="form-text text-muted">Nous ne partagerons pas votre e-mail.</small>
-          <div class="invalid-feedback"><?= e($erreurs['mail'] ?? 'Vous devez fournir une adresse e-mail valide.') ?></div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label for="motDePasse1">Votre mot de passe</label>
-          <input type="password" class="form-control<?= isset($erreurs['motdepasse1']) ? ' is-invalid' : '' ?>"
-            name="motdepasse1" id="motDePasse1"
-            pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required>
-          <div class="invalid-feedback"><?= e($erreurs['motdepasse1'] ?? 'Au moins 8 caractères, une majuscule, une minuscule et un chiffre.') ?></div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label for="motDePasse2">Confirmation du mot de passe</label>
-          <input type="password" class="form-control<?= isset($erreurs['motdepasse2']) ? ' is-invalid' : '' ?>"
-            name="motdepasse2" id="motDePasse2"
-            pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required>
-          <div class="invalid-feedback" id="motdepasseErreur"><?= e($erreurs['motdepasse2'] ?? '') ?></div>
-        </div>
-      </div>
-
-      <fieldset class="mb-3">
-        <legend class="fs-6 mb-1">Type de compte</legend>
-        <?php if (isset($erreurs['type'])) : ?>
-          <p class="text-danger"><?= e($erreurs['type']) ?></p>
-        <?php endif; ?>
-        <div>
-          <input type="radio" class="btn-check" name="choixType" id="typeClient" value="client" autocomplete="off"<?= $valeurs['type'] === 'client' ? ' checked' : '' ?>>
-          <label class="btn btn-outline-info" for="typeClient">Client</label>
-          <input type="radio" class="btn-check" name="choixType" id="typePhotographe" value="photographe" autocomplete="off"<?= $valeurs['type'] === 'photographe' ? ' checked' : '' ?>>
-          <label class="btn btn-outline-info" for="typePhotographe">Photographe</label>
-        </div>
-      </fieldset>
-
-      <div class="mb-3">
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" name="emailPromo" id="emailPromo" value="1"<?= $valeurs['emailPromo'] ? ' checked' : '' ?>>
-          <label class="form-check-label" for="emailPromo">
-            Oui, je veux recevoir des sources d’inspiration visuelles, des offres spéciales et autres communications par e-mail.
-          </label>
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-primary" name="valider" value="1">Valider</button>
-    </form>
     </div>
   </div>
 </main>
