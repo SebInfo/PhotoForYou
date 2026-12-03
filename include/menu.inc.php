@@ -33,27 +33,25 @@ $menus = organiserMenus($manager->getMenusParHabilitation($habilitation));
             <?php endforeach; ?>
         </ul>
 
-        <form method="post" class="d-flex align-items-center flex-wrap gap-2 mt-3 mt-md-0">
-            <input class="form-control" type="text" placeholder="Votre recherche" aria-label="Rechercher">
-            <button class="btn btn-outline-success" type="submit">Rechercher</button>
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-md-0">
+            <form method="get" class="w-100" role="search">
+                <div class="input-group">
+                    <input class="form-control" type="search" name="recherche" placeholder="Votre recherche" aria-label="Rechercher">
+                    <button class="btn btn-outline-light" type="submit">Rechercher</button>
+                </div>
+            </form>
 
             <?php if (empty($_SESSION['login'])) : ?>
-                <ul class="navbar-nav flex-row gap-2 ms-md-2">
-                    <li class="nav-item">
-                        <a class="nav-link btn btn-outline-dark" href="inscription.php">S'inscrire</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link btn btn-outline-dark" href="connexion.php">S'identifier</a>
-                    </li>
-                </ul>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a class="btn btn-outline-light" href="inscription.php">S'inscrire</a>
+                    <a class="btn btn-primary" href="connexion.php">S'identifier</a>
+                </div>
             <?php else : ?>
-                <ul class="navbar-nav ms-md-2">
-                    <li class="nav-item">
-                        <input type="submit" value="Déconnexion" class="btn btn-primary" name="deconnexion">
-                    </li>
-                </ul>
+                <form method="post" class="d-grid">
+                    <button type="submit" class="btn btn-outline-light text-nowrap" name="deconnexion" value="1">Déconnexion</button>
+                </form>
             <?php endif; ?>
-        </form>
+        </div>
     </div>
 </nav>
 <script>
