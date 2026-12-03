@@ -31,7 +31,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
     $erreurs['nom'] = 'Le nom doit contenir entre 3 et 30 lettres.';
   }
 
-  if (!filter_var($valeurs['mail'], FILTER_VALIDATE_EMAIL))
+  if (strlen($valeurs['mail']) > 50)
+  {
+    $erreurs['mail'] = 'L’adresse e-mail ne doit pas dépasser 50 caractères.';
+  }
+  elseif (!filter_var($valeurs['mail'], FILTER_VALIDATE_EMAIL))
   {
     $erreurs['mail'] = 'Vous devez fournir une adresse e-mail valide.';
   }
@@ -120,7 +124,7 @@ include __DIR__ . '/include/entete.inc.php';
         <div class="col-md-4 mb-3">
           <label for="email">Adresse électronique</label>
           <input type="email" class="form-control<?= isset($erreurs['mail']) ? ' is-invalid' : '' ?>"
-            name="mail" id="email" value="<?= e($valeurs['mail']) ?>" placeholder="Courriel" required>
+            name="mail" id="email" value="<?= e($valeurs['mail']) ?>" placeholder="Courriel" maxlength="50" required>
           <small id="emailHelp" class="form-text text-muted">Nous ne partagerons pas votre e-mail.</small>
           <div class="invalid-feedback"><?= e($erreurs['mail'] ?? 'Vous devez fournir une adresse e-mail valide.') ?></div>
         </div>
