@@ -192,6 +192,16 @@ include __DIR__ . '/include/entete.inc.php';
 
       <p class="text-body-secondary">Compte <?= e($typeCompte) ?> : seuls les champs utiles à ce profil sont proposés.</p>
 
+      <?php if ($typeCompte === 'client') : ?>
+        <section class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 rounded-3 bg-primary-subtle p-3 mb-4">
+          <div>
+            <span class="d-block text-body-secondary small">Solde de crédits</span>
+            <strong class="fs-3 text-primary"><?= (int) $utilisateur->getCredit() ?> crédit<?= (int) $utilisateur->getCredit() > 1 ? 's' : '' ?></strong>
+          </div>
+          <a class="btn btn-primary" href="acheterCredits.php">Acheter des crédits</a>
+        </section>
+      <?php endif; ?>
+
       <form method="post" novalidate>
         <input type="hidden" name="jetonCsrf" value="<?= e($jetonCsrf) ?>">
 

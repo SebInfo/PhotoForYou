@@ -63,7 +63,8 @@ INSERT INTO `menu` (`idMenu`, `nomMenu`, `Lien`, `Habilitation`) VALUES
 (31, 'Google Map', 'emplacement.php', 'ACPV'),
 (51, 'Modifier le profil', 'profil.php', 'CP'),
 (52, 'Supprimer un utilisateur', 'suprUser.php', 'A'),
-(54, 'Supprimer mon profil', 'supprMonProfil.php', 'CPA');
+(54, 'Supprimer mon profil', 'supprMonProfil.php', 'CPA'),
+(55, 'Acheter des crédits', 'acheterCredits.php', 'C');
 
 --
 -- Table structure for table `photos`

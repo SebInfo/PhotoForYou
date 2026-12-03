@@ -168,6 +168,17 @@ Cette page est protégée par la connexion et un jeton CSRF. Pour une base
 existante, exécuter une fois `BDDExport/migration_profils_utilisateurs.sql`,
 puis `BDDExport/migration_gestion_profil.sql`.
 
+## Crédits clients
+
+Un client peut consulter son solde dans son profil et acheter des crédits depuis
+`acheterCredits.php`. Le tarif est volontairement simple : **1 € = 1 crédit**.
+
+Le paiement est une simulation pédagogique : aucune information bancaire n'est
+demandée ou enregistrée. Après confirmation, le solde `Credit` est augmenté
+directement en base. La page est réservée aux clients connectés et protège sa
+requête POST avec un jeton CSRF. Pour une base existante, exécuter une fois
+`BDDExport/migration_credits_clients.sql`.
+
 ## Mot de passe oublié
 
 La page `motDePasseOublie.php` crée un lien à usage unique, valable une heure.

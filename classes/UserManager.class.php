@@ -110,6 +110,35 @@ class UserManager
 		]);
 	}
 
+	/**
+	 * Ajoute des crédits au solde d'un client.
+	 *
+	 * L'incrément est effectué directement en base afin d'éviter de perdre un
+	 * achat si deux demandes arrivent en même temps.
+	 *
+	 * @param int $idUtilisateur Identifiant du client.
+	 * @param int $nombreCredits Nombre de crédits à ajouter.
+	 * @return void
+	 */
+	public function ajouterCredits($idUtilisateur, $nombreCredits)
+	{
+		$idUtilisateur = (int) $idUtilisateur;
+		$nombreCredits = (int) $nombreCredits;
+
+		if ($idUtilisateur < 1 || $nombreCredits < 1)
+		{
+			throw new InvalidArgumentException('Les crédits et l’identifiant utilisateur doivent être positifs.');
+		}
+
+		$requete = $this->_db->prepare(
+			'UPDATE users SET Credit = Credit + :nombreCredits WHERE id_user = :idUtilisateur'
+		);
+		$requete->execute([
+			':nombreCredits' => $nombreCredits,
+			':idUtilisateur' => $idUtilisateur
+		]);
+	}
+
 	public function count()
 	{
 		return $this->_db->query("SELECT COUNT(*) FROM users")->fetchColumn();
