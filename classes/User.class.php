@@ -9,6 +9,12 @@ class User
 	private $_mail;
 	private $_mdp;
 	private $_credit;
+	private $_photo = null;
+	private $_adresseFacturation = null;
+	private $_societe = null;
+	private $_nomPublic = null;
+	private $_biographie = null;
+	private $_siteWebPhotographe = null;
 	
 
 	public function __construct(array $donnees)
@@ -64,6 +70,36 @@ class User
 	{
 		return $this->_mdp;
 	}
+
+	public function getPhoto()
+	{
+		return $this->_photo;
+	}
+
+	public function getAdresseFacturation()
+	{
+		return $this->_adresseFacturation;
+	}
+
+	public function getSociete()
+	{
+		return $this->_societe;
+	}
+
+	public function getNomPublic()
+	{
+		return $this->_nomPublic;
+	}
+
+	public function getBiographie()
+	{
+		return $this->_biographie;
+	}
+
+	public function getSiteWebPhotographe()
+	{
+		return $this->_siteWebPhotographe;
+	}
 	// Setters
 
 	public function setId($id)
@@ -113,6 +149,36 @@ class User
 	public function setMdp($mdp)
 	{
 		$this->_mdp = $mdp;
+	}
+
+	public function setPhoto($photo)
+	{
+		$this->_photo = $photo;
+	}
+
+	public function setAdresseFacturation($adresseFacturation)
+	{
+		$this->_adresseFacturation = $adresseFacturation;
+	}
+
+	public function setSociete($societe)
+	{
+		$this->_societe = $societe;
+	}
+
+	public function setNomPublic($nomPublic)
+	{
+		$this->_nomPublic = $nomPublic;
+	}
+
+	public function setBiographie($biographie)
+	{
+		$this->_biographie = $biographie;
+	}
+
+	public function setSiteWebPhotographe($siteWebPhotographe)
+	{
+		$this->_siteWebPhotographe = $siteWebPhotographe;
 	}
 
 }

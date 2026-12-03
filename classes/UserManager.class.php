@@ -27,7 +27,9 @@ class UserManager
 
 	public function getUser($sonMail)
 	{
-		$q = $this->_db->prepare('SELECT Nom, Prenom, Mail, Mdp, Type FROM users WHERE Mail = :mail');
+		$q = $this->_db->prepare(
+			'SELECT id_user AS Id, Nom, Prenom, Mail, Mdp, Type, Credit, Photo, AdresseFacturation, Societe, NomPublic, Biographie, SiteWebPhotographe FROM users WHERE Mail = :mail'
+		);
 		$q->execute([':mail' => $sonMail]);
 		$userInfo = $q->fetch(PDO::FETCH_ASSOC);
 		if ($userInfo)
@@ -38,6 +40,54 @@ class UserManager
 		{
 			return $userInfo;
 		}
+	}
+
+	/**
+	 * Retourne un utilisateur à partir de son identifiant.
+	 *
+	 * @param int $idUtilisateur Identifiant de l'utilisateur recherché.
+	 * @return User|false Utilisateur trouvé ou false si absent.
+	 */
+	public function getUtilisateurParId($idUtilisateur)
+	{
+		$requete = $this->_db->prepare(
+			'SELECT id_user AS Id, Nom, Prenom, Mail, Mdp, Type, Credit, Photo, AdresseFacturation, Societe, NomPublic, Biographie, SiteWebPhotographe FROM users WHERE id_user = :idUtilisateur'
+		);
+		$requete->execute([':idUtilisateur' => $idUtilisateur]);
+		$userInfo = $requete->fetch(PDO::FETCH_ASSOC);
+
+		return $userInfo === false ? false : new User($userInfo);
+	}
+
+	/**
+	 * Enregistre les informations de profil propres à un utilisateur.
+	 *
+	 * Les champs sans rapport avec le type de compte sont enregistrés à NULL.
+	 *
+	 * @param User $user Utilisateur dont le profil est à mettre à jour.
+	 * @return void
+	 */
+	public function mettreAJourProfil(User $user)
+	{
+		$requete = $this->_db->prepare(
+			'UPDATE users
+			 SET Photo = :photo,
+				 AdresseFacturation = :adresseFacturation,
+				 Societe = :societe,
+				 NomPublic = :nomPublic,
+				 Biographie = :biographie,
+				 SiteWebPhotographe = :siteWebPhotographe
+			 WHERE id_user = :idUtilisateur'
+		);
+		$requete->execute([
+			':photo' => $user->getPhoto(),
+			':adresseFacturation' => $user->getAdresseFacturation(),
+			':societe' => $user->getSociete(),
+			':nomPublic' => $user->getNomPublic(),
+			':biographie' => $user->getBiographie(),
+			':siteWebPhotographe' => $user->getSiteWebPhotographe(),
+			':idUtilisateur' => $user->getId()
+		]);
 	}
 
 	public function count()

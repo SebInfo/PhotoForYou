@@ -13,6 +13,7 @@ if (isset($_POST['identifier']))
     if (password_verify($_POST['motdepasse'], $utilisateur->getMdp()))
     {
       $_SESSION['login'] = true;
+      $_SESSION['idUtilisateur'] = $utilisateur->getId();
       $_SESSION['NomUtilisateur'] = $utilisateur->getPrenom();
       $_SESSION['habilitation'] = obtenirHabilitation($utilisateur->getType());
       header('Location: membres.php');

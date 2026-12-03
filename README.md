@@ -139,8 +139,10 @@ données. Les contrôles serveur vérifient :
 
 Un administrateur ne peut donc pas être créé depuis le formulaire public.
 Après une inscription réussie, l'utilisateur est redirigé vers la page de
-confirmation. En cas d'erreur, le formulaire conserve le nom, le prénom,
-l'adresse e-mail et le type de compte choisis.
+connexion. Un message temporaire confirme la création du compte et l'adresse
+e-mail est préremplie. Ce message n'est affiché qu'une seule fois. En cas
+d'erreur, le formulaire conserve le nom, le prénom, l'adresse e-mail et le
+type de compte choisis.
 
 La case d'inscription aux e-mails promotionnels est enregistrée dans la colonne
 `EmailPromo` de la table `users`.
@@ -148,6 +150,18 @@ La case d'inscription aux e-mails promotionnels est enregistrée dans la colonne
 Le formulaire protège aussi sa requête POST avec un jeton CSRF associé à la
 session. Un champ invisible `siteWeb` sert de piège simple contre les robots :
 il doit rester vide.
+
+## Profils clients et photographes
+
+Les deux profils utilisent la même table `users`. Les informations qui ne sont
+pas utiles pour un type de compte sont enregistrées avec la valeur `NULL` :
+
+- client : `AdresseFacturation` et `Societe` ;
+- photographe : `NomPublic`, `Biographie`, `SiteWebPhotographe` et `Photo`.
+
+La page `profil.php` affiche uniquement les champs du profil connecté. Elle est
+protégée par la connexion et un jeton CSRF. Pour une base existante, exécuter
+une fois `BDDExport/migration_profils_utilisateurs.sql`.
 
 ## Mot de passe oublié
 
