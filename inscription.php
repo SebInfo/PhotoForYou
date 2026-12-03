@@ -6,7 +6,8 @@ $valeurs = [
   'nom' => '',
   'prenom' => '',
   'mail' => '',
-  'type' => 'client'
+  'type' => 'client',
+  'emailPromo' => false
 ];
 $erreurs = [];
 
@@ -16,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
   $valeurs['prenom'] = is_string($_POST['prenom'] ?? null) ? trim($_POST['prenom']) : '';
   $valeurs['mail'] = is_string($_POST['mail'] ?? null) ? trim($_POST['mail']) : '';
   $valeurs['type'] = is_string($_POST['choixType'] ?? null) ? $_POST['choixType'] : '';
+  $valeurs['emailPromo'] = isset($_POST['emailPromo']) && $_POST['emailPromo'] === '1';
   $motDePasse = is_string($_POST['motdepasse1'] ?? null) ? $_POST['motdepasse1'] : '';
   $confirmationMotDePasse = is_string($_POST['motdepasse2'] ?? null) ? $_POST['motdepasse2'] : '';
 
@@ -65,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
         'Mdp' => $motDePasse,
         'Type' => $valeurs['type']
       ]);
-      $manager->add($user);
+      $manager->add($user, $valeurs['emailPromo']);
 
       header('Location: inscriptionOK.php');
       exit;
@@ -158,7 +160,7 @@ include __DIR__ . '/include/entete.inc.php';
 
       <div class="form-group">
         <div class="form-check">
-          <input class="form-check-input" type="checkbox" id="emailPromo">
+          <input class="form-check-input" type="checkbox" name="emailPromo" id="emailPromo" value="1"<?= $valeurs['emailPromo'] ? ' checked' : '' ?>>
           <label class="form-check-label" for="emailPromo">
             Oui, je veux recevoir des sources d’inspiration visuelles, des offres spéciales et autres communications par e-mail.
           </label>

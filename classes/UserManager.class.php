@@ -8,14 +8,15 @@ class UserManager
 		$this->setDB($db);
 	}
 
-	public function add(User $user)
+	public function add(User $user, bool $emailPromo = false)
 	{
-		$q = $this->_db->prepare('INSERT INTO users(nom,prenom,type,mail,mdp) VALUES(:nom, :prenom, :type, :mail, :mdp)');
+		$q = $this->_db->prepare('INSERT INTO users(nom,prenom,type,mail,mdp,emailPromo) VALUES(:nom, :prenom, :type, :mail, :mdp, :emailPromo)');
 		$q->bindValue(':nom', $user->getNom());
 		$q->bindValue(':prenom', $user->getPrenom());
 		$q->bindValue(':type', $user->getType());
 		$q->bindValue(':mail', $user->getMail());
 		$q->bindValue(':mdp', password_hash($user->getMdp(), PASSWORD_DEFAULT));
+		$q->bindValue(':emailPromo', $emailPromo, PDO::PARAM_BOOL);
 
 		$q->execute();
 

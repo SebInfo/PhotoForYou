@@ -85,6 +85,7 @@ CREATE TABLE `users` (
   `Mdp` varchar(255) NOT NULL,
   `Credit` int(11) NOT NULL DEFAULT '0',
   `Photo` varchar(145) DEFAULT NULL,
+  `EmailPromo` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id_user`),
   UNIQUE KEY `mail_UNIQUE` (`Mail`)
 ) ENGINE=InnoDB AUTO_INCREMENT=184 DEFAULT CHARSET=utf8;

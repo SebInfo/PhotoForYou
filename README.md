@@ -135,7 +135,7 @@ Après une inscription réussie, l'utilisateur est redirigé vers la page de
 confirmation. En cas d'erreur, le formulaire conserve le nom, le prénom,
 l'adresse e-mail et le type de compte choisis.
 
-La case d'inscription aux e-mails promotionnels est actuellement affichée,
-mais son choix n'est pas encore enregistré en base de données.
+La case d'inscription aux e-mails promotionnels est enregistrée dans la colonne
+`EmailPromo` de la table `users`.
 
 
