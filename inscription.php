@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/include/initialisation.inc.php';
+require_once __DIR__ . '/include/securiteFormulaire.inc.php';
 
 $valeurs = [
   'nom' => '',
@@ -10,6 +11,7 @@ $valeurs = [
   'emailPromo' => false
 ];
 $erreurs = [];
+$jetonCsrf = creerJetonCsrf();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
 {
@@ -20,6 +22,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
   $valeurs['emailPromo'] = isset($_POST['emailPromo']) && $_POST['emailPromo'] === '1';
   $motDePasse = is_string($_POST['motdepasse1'] ?? null) ? $_POST['motdepasse1'] : '';
   $confirmationMotDePasse = is_string($_POST['motdepasse2'] ?? null) ? $_POST['motdepasse2'] : '';
+
+  if (!jetonCsrfValide($_POST['jetonCsrf'] ?? null))
+  {
+    $erreurs['general'] = 'Le formulaire a expiré. Rechargez la page et réessayez.';
+  }
+
+  if (!empty($_POST['siteWeb']))
+  {
+    $erreurs['general'] = 'La demande ne peut pas être traitée.';
+  }
 
   if (!preg_match('/^[A-Za-zÀ-ÿ-]{3,30}$/u', $valeurs['prenom']))
   {
@@ -100,6 +112,11 @@ include __DIR__ . '/include/entete.inc.php';
     <?php endif; ?>
 
     <form method="post" id="form" novalidate>
+      <input type="hidden" name="jetonCsrf" value="<?= e($jetonCsrf) ?>">
+      <div class="d-none" aria-hidden="true">
+        <label for="siteWeb">Ne pas remplir ce champ</label>
+        <input type="text" name="siteWeb" id="siteWeb" tabindex="-1" autocomplete="off">
+      </div>
       <div class="form-group row">
         <div class="col-md-4 mb-3">
           <label for="prenom">Prénom</label>

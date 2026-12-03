@@ -138,6 +138,10 @@ l'adresse e-mail et le type de compte choisis.
 La case d'inscription aux e-mails promotionnels est enregistrée dans la colonne
 `EmailPromo` de la table `users`.
 
+Le formulaire protège aussi sa requête POST avec un jeton CSRF associé à la
+session. Un champ invisible `siteWeb` sert de piège simple contre les robots :
+il doit rester vide.
+
 ## Mot de passe oublié
 
 La page `motDePasseOublie.php` crée un lien à usage unique, valable une heure.
