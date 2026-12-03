@@ -33,14 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
     $erreurs['general'] = 'La demande ne peut pas être traitée.';
   }
 
-  if (!preg_match('/^[A-Za-zÀ-ÿ-]{3,30}$/u', $valeurs['prenom']))
+  if (!preg_match("/^[\\p{L}][\\p{L}' -]{0,29}$/u", $valeurs['prenom']))
   {
-    $erreurs['prenom'] = 'Le prénom doit contenir entre 3 et 30 lettres.';
+    $erreurs['prenom'] = 'Le prénom doit contenir entre 1 et 30 lettres, espaces, apostrophes ou tirets.';
   }
 
-  if (!preg_match('/^[A-Za-zÀ-ÿ-]{3,30}$/u', $valeurs['nom']))
+  if (!preg_match("/^[\\p{L}][\\p{L}' -]{0,29}$/u", $valeurs['nom']))
   {
-    $erreurs['nom'] = 'Le nom doit contenir entre 3 et 30 lettres.';
+    $erreurs['nom'] = 'Le nom doit contenir entre 1 et 30 lettres, espaces, apostrophes ou tirets.';
   }
 
   if (strlen($valeurs['mail']) > 50)
@@ -122,7 +122,7 @@ include __DIR__ . '/include/entete.inc.php';
           <label for="prenom">Prénom</label>
           <input type="text" class="form-control<?= isset($erreurs['prenom']) ? ' is-invalid' : '' ?>"
             name="prenom" id="prenom" value="<?= e($valeurs['prenom']) ?>"
-            pattern="[A-Za-zÀ-ÿ\-]{3,30}" placeholder="Votre prénom" required>
+            minlength="1" maxlength="30" placeholder="Votre prénom" required>
           <div class="invalid-feedback"><?= e($erreurs['prenom'] ?? 'Le prénom est obligatoire.') ?></div>
         </div>
       </div>
@@ -132,7 +132,7 @@ include __DIR__ . '/include/entete.inc.php';
           <label for="nom">Nom</label>
           <input type="text" class="form-control<?= isset($erreurs['nom']) ? ' is-invalid' : '' ?>"
             name="nom" id="nom" value="<?= e($valeurs['nom']) ?>"
-            pattern="[A-Za-zÀ-ÿ\-]{3,30}" placeholder="Votre nom" required>
+            minlength="1" maxlength="30" placeholder="Votre nom" required>
           <div class="invalid-feedback"><?= e($erreurs['nom'] ?? 'Le nom est obligatoire.') ?></div>
         </div>
       </div>

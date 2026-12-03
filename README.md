@@ -123,7 +123,8 @@ Le formulaire d'inscription est contrôlé dans le navigateur pour guider
 l'utilisateur, mais aussi dans PHP avant toute écriture dans la base de
 données. Les contrôles serveur vérifient :
 
-- le nom et le prénom : de 3 à 30 lettres ou tirets ;
+- le nom et le prénom : de 1 à 30 caractères, avec des lettres, espaces,
+  apostrophes ou tirets ;
 - une adresse e-mail valide, non déjà utilisée et limitée à 50 caractères ;
 - un mot de passe d'au moins 8 caractères avec une majuscule, une minuscule
   et un chiffre ;
