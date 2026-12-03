@@ -117,4 +117,25 @@ Cette logique fonctionne pour autant de niveaux que nécessaire. La colonne
 `Lien` fournit l'adresse du menu. Si elle est vide, le libellé est affiché
 mais désactivé jusqu'à la création de la page correspondante.
 
+## Inscription des utilisateurs
+
+Le formulaire d'inscription est contrôlé dans le navigateur pour guider
+l'utilisateur, mais aussi dans PHP avant toute écriture dans la base de
+données. Les contrôles serveur vérifient :
+
+- le nom et le prénom : de 3 à 30 lettres ou tirets ;
+- une adresse e-mail valide et non déjà utilisée ;
+- un mot de passe d'au moins 8 caractères avec une majuscule, une minuscule
+  et un chiffre ;
+- la confirmation du mot de passe ;
+- le type de compte, obligatoirement `client` ou `photographe`.
+
+Un administrateur ne peut donc pas être créé depuis le formulaire public.
+Après une inscription réussie, l'utilisateur est redirigé vers la page de
+confirmation. En cas d'erreur, le formulaire conserve le nom, le prénom,
+l'adresse e-mail et le type de compte choisis.
+
+La case d'inscription aux e-mails promotionnels est actuellement affichée,
+mais son choix n'est pas encore enregistré en base de données.
+
 

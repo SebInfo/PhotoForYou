@@ -1,121 +1,202 @@
 <?php
-include ("include/entete.inc.php");
-if (isset($_POST['valider']))
+
+require_once __DIR__ . '/include/initialisation.inc.php';
+
+$valeurs = [
+  'nom' => '',
+  'prenom' => '',
+  'mail' => '',
+  'type' => 'client'
+];
+$erreurs = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['valider']))
 {
-  // à securiser (filtration des données avant ajout dans la BDD)
-  $user = new User(['Nom' => $_POST['nom'], 'Prenom' => $_POST['prenom'], 'Mail' => $_POST['mail'], 'Mdp' => $_POST['motdepasse1'],  'Type' => $_POST['choixType']]); 
-  $manager->add($user);
-  header('Location: inscriptionOK.php'); 
+  $valeurs['nom'] = is_string($_POST['nom'] ?? null) ? trim($_POST['nom']) : '';
+  $valeurs['prenom'] = is_string($_POST['prenom'] ?? null) ? trim($_POST['prenom']) : '';
+  $valeurs['mail'] = is_string($_POST['mail'] ?? null) ? trim($_POST['mail']) : '';
+  $valeurs['type'] = is_string($_POST['choixType'] ?? null) ? $_POST['choixType'] : '';
+  $motDePasse = is_string($_POST['motdepasse1'] ?? null) ? $_POST['motdepasse1'] : '';
+  $confirmationMotDePasse = is_string($_POST['motdepasse2'] ?? null) ? $_POST['motdepasse2'] : '';
+
+  if (!preg_match('/^[A-Za-zÀ-ÿ-]{3,30}$/u', $valeurs['prenom']))
+  {
+    $erreurs['prenom'] = 'Le prénom doit contenir entre 3 et 30 lettres.';
+  }
+
+  if (!preg_match('/^[A-Za-zÀ-ÿ-]{3,30}$/u', $valeurs['nom']))
+  {
+    $erreurs['nom'] = 'Le nom doit contenir entre 3 et 30 lettres.';
+  }
+
+  if (!filter_var($valeurs['mail'], FILTER_VALIDATE_EMAIL))
+  {
+    $erreurs['mail'] = 'Vous devez fournir une adresse e-mail valide.';
+  }
+
+  if (!preg_match('/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/', $motDePasse))
+  {
+    $erreurs['motdepasse1'] = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.';
+  }
+
+  if ($motDePasse !== $confirmationMotDePasse)
+  {
+    $erreurs['motdepasse2'] = 'Les deux mots de passe ne sont pas identiques.';
+  }
+
+  if (!in_array($valeurs['type'], ['client', 'photographe'], true))
+  {
+    $erreurs['type'] = 'Vous devez choisir le type de compte.';
+  }
+
+  if ($erreurs === [] && $manager->emailExiste($valeurs['mail']))
+  {
+    $erreurs['mail'] = 'Cette adresse e-mail est déjà utilisée.';
+  }
+
+  if ($erreurs === [])
+  {
+    try
+    {
+      $user = new User([
+        'Nom' => $valeurs['nom'],
+        'Prenom' => $valeurs['prenom'],
+        'Mail' => $valeurs['mail'],
+        'Mdp' => $motDePasse,
+        'Type' => $valeurs['type']
+      ]);
+      $manager->add($user);
+
+      header('Location: inscriptionOK.php');
+      exit;
+    }
+    catch (PDOException $exception)
+    {
+      $erreurs['general'] = 'Impossible de créer le compte. Veuillez réessayer.';
+    }
+  }
 }
 
+include __DIR__ . '/include/entete.inc.php';
 ?>
- 
-	<div class="container">
-    <?php echo generationEntete("Inscription", "Merci de remplir ce formulaire d'inscription.") ?>
-    <div class="jumbotron">
-    <form method="post"  id="form"  novalidate>
+
+<div class="container">
+  <?= generationEntete('Inscription', "Merci de remplir ce formulaire d'inscription.") ?>
+
+  <div class="jumbotron">
+    <?php if (isset($erreurs['general'])) : ?>
+      <div class="alert alert-danger"><?= e($erreurs['general']) ?></div>
+    <?php endif; ?>
+
+    <form method="post" id="form" novalidate>
       <div class="form-group row">
         <div class="col-md-4 mb-3">
           <label for="prenom">Prénom</label>
-          <input type="text" class="form-control" name="prenom" id="prenom" pattern="[A-Za-zÀ-ÿ\-]{3,30}" placeholder="Votre prénom" required>
-          <div class="invalid-feedback">
-            Le champ prénom est obligatoire
-          </div>
-        </div>
-      </div>
-      <div class="form-group row">
-        <div class="col-md-4 mb-3">
-          <label for="nom">Nom</label>
-          <input type="text" class="form-control" name="nom" id="nom" pattern="[A-Za-zÀ-ÿ\-]{3,30}" placeholder="Votre nom" required>
-          <div class="invalid-feedback">
-            Les champ nom est obligatoire
-          </div>
-        </div>
-      </div>
-      <div class="form-group row">
-        <div class="col-md-4 mb-3">
-          <label for="email">Adresse électronique</label>
-          <input type="email" class="form-control" name="mail" id="email"  placeholder="Courriel" required>
-          <small id="emailHelp" class="form-text text-muted">Nous ne partagerons votre email.</small>
-          <div class="invalid-feedback">
-            Vous devez fournir un email valide.
-          </div>
-        </div>
-      </div>
-      <div class="form-group row">
-        <div class="col-md-4 mb-3">
-          <label for="motDePasse1">Votre mot de passe</label>
-          <input type="password" class="form-control" name="motdepasse1" pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required>
-        </div>
-      </div>
-      <div class="form-group row">
-        <div class="col-md-4 mb-3">
-          <label for="motDePasse2">Confirmation du mot de passe</label>
-          <input type="password" class="form-control" name="motdepasse2" pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required>
-          <div name="message" class="invalid-feedback">
-            Mot de passe invalide il faut minimum 8 caractères une majuscule et une minuscule et un chiffre 
-          </div>
-          <div class="invalid-feedback" id="motdepasseErreur"></div> 
-  
+          <input type="text" class="form-control<?= isset($erreurs['prenom']) ? ' is-invalid' : '' ?>"
+            name="prenom" id="prenom" value="<?= e($valeurs['prenom']) ?>"
+            pattern="[A-Za-zÀ-ÿ\-]{3,30}" placeholder="Votre prénom" required>
+          <div class="invalid-feedback"><?= e($erreurs['prenom'] ?? 'Le prénom est obligatoire.') ?></div>
         </div>
       </div>
 
-      <!-- Choix entre Client ou Photographe -->
-      <div class="btn-group btn-group-toggle" data-toggle="buttons">
-        <label class="btn btn-info">
-          <input type="radio" name="choixType" id="client" value="client" checked>
-          Client
-        </label>
-        <label class="btn btn-info">
-          <input type="radio" name="choixType" id="Photographe" value="Photographe">
-          Photographe
-        </label>
+      <div class="form-group row">
+        <div class="col-md-4 mb-3">
+          <label for="nom">Nom</label>
+          <input type="text" class="form-control<?= isset($erreurs['nom']) ? ' is-invalid' : '' ?>"
+            name="nom" id="nom" value="<?= e($valeurs['nom']) ?>"
+            pattern="[A-Za-zÀ-ÿ\-]{3,30}" placeholder="Votre nom" required>
+          <div class="invalid-feedback"><?= e($erreurs['nom'] ?? 'Le nom est obligatoire.') ?></div>
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <div class="col-md-4 mb-3">
+          <label for="email">Adresse électronique</label>
+          <input type="email" class="form-control<?= isset($erreurs['mail']) ? ' is-invalid' : '' ?>"
+            name="mail" id="email" value="<?= e($valeurs['mail']) ?>" placeholder="Courriel" required>
+          <small id="emailHelp" class="form-text text-muted">Nous ne partagerons pas votre e-mail.</small>
+          <div class="invalid-feedback"><?= e($erreurs['mail'] ?? 'Vous devez fournir une adresse e-mail valide.') ?></div>
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <div class="col-md-4 mb-3">
+          <label for="motDePasse1">Votre mot de passe</label>
+          <input type="password" class="form-control<?= isset($erreurs['motdepasse1']) ? ' is-invalid' : '' ?>"
+            name="motdepasse1" id="motDePasse1"
+            pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required>
+          <div class="invalid-feedback"><?= e($erreurs['motdepasse1'] ?? 'Au moins 8 caractères, une majuscule, une minuscule et un chiffre.') ?></div>
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <div class="col-md-4 mb-3">
+          <label for="motDePasse2">Confirmation du mot de passe</label>
+          <input type="password" class="form-control<?= isset($erreurs['motdepasse2']) ? ' is-invalid' : '' ?>"
+            name="motdepasse2" id="motDePasse2"
+            pattern="^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$" required>
+          <div class="invalid-feedback" id="motdepasseErreur"><?= e($erreurs['motdepasse2'] ?? '') ?></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <p class="mb-1">Type de compte</p>
+        <?php if (isset($erreurs['type'])) : ?>
+          <p class="text-danger"><?= e($erreurs['type']) ?></p>
+        <?php endif; ?>
+        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+          <label class="btn btn-info<?= $valeurs['type'] === 'client' ? ' active' : '' ?>">
+            <input type="radio" name="choixType" value="client"<?= $valeurs['type'] === 'client' ? ' checked' : '' ?>>
+            Client
+          </label>
+          <label class="btn btn-info<?= $valeurs['type'] === 'photographe' ? ' active' : '' ?>">
+            <input type="radio" name="choixType" value="photographe"<?= $valeurs['type'] === 'photographe' ? ' checked' : '' ?>>
+            Photographe
+          </label>
+        </div>
       </div>
 
       <div class="form-group">
         <div class="form-check">
-          <input class="form-check-input" type="checkbox" value="" id="emailPromo">
+          <input class="form-check-input" type="checkbox" id="emailPromo">
           <label class="form-check-label" for="emailPromo">
-            Oui, je veux recevoir des sources d’inspiration visuelles, des offres spéciales et autres communications par e-mail. 
+            Oui, je veux recevoir des sources d’inspiration visuelles, des offres spéciales et autres communications par e-mail.
           </label>
         </div>
       </div>
-      <input type="submit" value="Valider" class="btn btn-primary" name="valider" />
+
+      <button type="submit" class="btn btn-primary" name="valider" value="1">Valider</button>
     </form>
   </div>
+</div>
 
-  
-  <script>
-  (function() {
-    "use strict"
-    window.addEventListener("load", function() {
-      var form = document.getElementById("form")
-      form.addEventListener("submit", function(event) 
-      {
-        if (form.checkValidity() == false) 
-        {
-          event.preventDefault()
-          event.stopPropagation()
-        }
-        if (form.motdepasse2.value != form.motdepasse1.value)
-        {
-          document.getElementById('motdepasseErreur').innerHTML="Les deux mots de passe ne sont pas identiques"
-          console.log(form.motdepasse2.value+" "+form.motdepasse1.value)
-          event.preventDefault()
-          event.stopPropagation()
-        }
-        else
-        {
-          document.getElementById('motdepasseErreur').innerHTML=""
-        }
-        form.classList.add("was-validated")
-      }, false)
-    }, false)
-  }())
-  </script>
+<script>
+(function () {
+  'use strict';
 
-  <?php
-    include ("include/piedDePage.inc.php");
-  ?>
-</body>
-</html>
+  var form = document.getElementById('form');
+
+  form.addEventListener('submit', function (evenement) {
+    var confirmation = document.getElementById('motDePasse2');
+    var motDePasse = document.getElementById('motDePasse1');
+    var erreurMotDePasse = document.getElementById('motdepasseErreur');
+
+    if (form.checkValidity() === false || confirmation.value !== motDePasse.value) {
+      evenement.preventDefault();
+      evenement.stopPropagation();
+    }
+
+    if (confirmation.value !== motDePasse.value) {
+      erreurMotDePasse.textContent = 'Les deux mots de passe ne sont pas identiques.';
+      confirmation.classList.add('is-invalid');
+    } else {
+      erreurMotDePasse.textContent = '';
+      confirmation.classList.remove('is-invalid');
+    }
+
+    form.classList.add('was-validated');
+  }, false);
+}());
+</script>
+
+<?php include __DIR__ . '/include/piedDePage.inc.php'; ?>

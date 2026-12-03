@@ -52,6 +52,20 @@ class UserManager
 	}
 
 	/**
+	 * Indique si une adresse e-mail est déjà utilisée.
+	 *
+	 * @param string $mail Adresse e-mail recherchée.
+	 * @return bool True si un compte utilise déjà cette adresse.
+	 */
+	public function emailExiste($mail)
+	{
+		$requete = $this->_db->prepare('SELECT COUNT(*) FROM users WHERE Mail = :mail');
+		$requete->execute([':mail' => $mail]);
+
+		return (bool) $requete->fetchColumn();
+	}
+
+	/**
 	 * Retourne les liens accessibles pour une habilitation.
 	 *
 	 * @param string $habilitation Code A, C, P ou V.
