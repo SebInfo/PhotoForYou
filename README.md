@@ -91,4 +91,30 @@ Les anciens mots de passe MD5 ne peuvent pas être convertis en mots de passe
 modernes. Les comptes existants doivent donc être recréés ou leurs mots de
 passe réinitialisés.
 
+## Menus et habilitations
+
+Le menu affiché est lu dans la table `menu`. Chaque ligne possède une colonne
+`Habilitation` qui contient les codes autorisés :
+
+- `A` : administrateur ;
+- `C` : client ;
+- `P` : photographe ;
+- `V` : visiteur non connecté.
+
+Après une connexion, le type de l'utilisateur est converti en code puis
+enregistré dans `$_SESSION['habilitation']`. Un visiteur reçoit le code `V`.
+Un menu est affiché lorsque son code est présent dans la colonne
+`Habilitation`. Par exemple, `ACPV` est visible pour tous les profils, alors
+que `AP` est réservé aux administrateurs et photographes.
+
+L'identifiant `idMenu` définit aussi l'arborescence :
+
+- `1` est un menu principal ;
+- `12` est un sous-menu de `1` ;
+- `123` est un sous-menu de `12`, donc indirectement de `1`.
+
+Cette logique fonctionne pour autant de niveaux que nécessaire. La colonne
+`Lien` fournit l'adresse du menu. Si elle est vide, le libellé est affiché
+mais désactivé jusqu'à la création de la page correspondante.
+
 

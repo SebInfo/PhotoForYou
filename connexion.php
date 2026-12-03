@@ -10,6 +10,7 @@ if (isset($_POST['identifier']))
       session_start ();
       $_SESSION['login'] = true;
       $_SESSION['NomUtilisateur'] = $utilisateur->getPrenom();
+      $_SESSION['habilitation'] = obtenirHabilitation($utilisateur->getType());
       header('Location: membres.php');
     }
     else

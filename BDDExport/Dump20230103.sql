@@ -34,6 +34,25 @@ CREATE TABLE `menu` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Menu utilisable selon les habilitations : A (administrateur), C (client),
+-- P (photographe) et V (visiteur).
+--
+INSERT INTO `menu` (`idMenu`, `nomMenu`, `Lien`, `Habilitation`) VALUES
+(1, 'Photos', '', 'ACPV'),
+(2, 'Tarifs', '', 'ACPV'),
+(3, 'Nous contacter', '', 'ACPV'),
+(5, 'Votre profil', '', 'ACP'),
+(11, 'Acheter des photos', 'acheterPhotos.php', 'AC'),
+(12, 'Ajouter une photo', 'ajoutImage.php', 'AP'),
+(13, 'Rechercher des photos', 'recherchePhoto.php', 'ACPV'),
+(21, 'Abonnements', 'pageAbonnement.php', 'ACPV'),
+(31, 'Google Map', 'emplacement.php', 'ACPV'),
+(51, 'Modifier le profil', 'modifProfil.php', 'ACP'),
+(52, 'Supprimer un utilisateur', 'suprUser.php', 'A'),
+(53, 'Consultation du profil', 'consulProfil.php', 'ACP'),
+(54, 'Supprimer mon profil', 'supprMonProfil.php', 'CPA');
+
+--
 -- Table structure for table `photos`
 --
 

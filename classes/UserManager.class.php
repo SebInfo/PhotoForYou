@@ -51,6 +51,22 @@ class UserManager
 		return $user !== false && password_verify($mdpUser, $user->getMdp());
 	}
 
+	/**
+	 * Retourne les liens accessibles pour une habilitation.
+	 *
+	 * @param string $habilitation Code A, C, P ou V.
+	 * @return array Liste des menus à afficher.
+	 */
+	public function getMenusParHabilitation($habilitation)
+	{
+		$requete = $this->_db->prepare(
+			'SELECT idMenu, nomMenu, Lien FROM menu WHERE Habilitation LIKE :habilitation ORDER BY idMenu'
+		);
+		$requete->execute([':habilitation' => '%' . $habilitation . '%']);
+
+		return $requete->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function setDb(PDO $db)
 	{
 		$this->_db = $db;
