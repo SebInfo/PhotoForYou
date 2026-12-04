@@ -1,19 +1,19 @@
 <?php
-$hote = "127.0.0.1";
-$port = 8889;
-$bd = "photoforyou2";
-$login = "root";
-$motDePasse ="root";
-$erreur = null;
+$configurationLocale = require __DIR__ . '/../config/local.php';
 
 try
 {
-    $db = new PDO("mysql:host=$hote;port=$port;dbname=$bd;charset=utf8mb4", $login, $motDePasse);
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $db = new PDO(
+        $configurationLocale['dsn'],
+        $configurationLocale['utilisateur'],
+        $configurationLocale['mot_de_passe'],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
 }
-catch (Exception $e)
+catch (PDOException $e)
 {
-     $error = "Erreur dans la connexion: ".$e->getMessage();
-     echo "<div class='alert alert-danger'>$error</div>";
+     error_log('Échec de connexion à la base PhotoForYou : ' . $e->getMessage());
+     http_response_code(503);
+     exit('Le service est temporairement indisponible.');
 }
 

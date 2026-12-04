@@ -82,15 +82,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
   if ($erreurs === [])
   {
     $offre = $offres[$choix];
-    $manager->activerAbonnement(
+    $activationReussie = $manager->activerAbonnement(
       $utilisateur->getId(),
       $choix,
       $offre['credits'],
       $choix === 'essai'
     );
-    $_SESSION['messageAbonnement'] = 'Abonnement ' . $offre['nom'] . ' activé : ' . $offre['credits'] . ' crédits ajoutés à votre solde.';
-    header('Location: abonnements.php');
-    exit;
+
+    if ($activationReussie)
+    {
+      $_SESSION['messageAbonnement'] = 'Abonnement ' . $offre['nom'] . ' activé : ' . $offre['credits'] . ' crédits ajoutés à votre solde.';
+      header('Location: abonnements.php');
+      exit;
+    }
+
+    $erreurs['abonnement'] = 'L’offre Essai a déjà été utilisée pour ce compte.';
   }
 
   http_response_code(422);

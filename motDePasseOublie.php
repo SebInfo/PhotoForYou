@@ -20,15 +20,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
 
     if ($jeton !== null)
     {
-      $protocole = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-      $dossierApplication = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
-      $lien = $protocole . '://' . $_SERVER['HTTP_HOST'] . $dossierApplication . '/reinitialiserMotDePasse.php?selector=' . $jeton['selector'] . '&token=' . $jeton['token'];
-      $sujet = 'Réinitialisation du mot de passe PhotoForYou';
-      $contenu = "Pour choisir un nouveau mot de passe, ouvrez ce lien dans l'heure :\n\n" . $lien;
+      $urlBase = require __DIR__ . '/config/local.php';
 
-      if (!mail($mail, $sujet, $contenu))
+      if (!is_string($urlBase['url_base'] ?? null) || $urlBase['url_base'] === '')
       {
-        error_log('Échec de l’envoi de l’e-mail de réinitialisation PhotoForYou.');
+        error_log('URL de base manquante dans config/local.php : e-mail de réinitialisation non envoyé.');
+      }
+      else
+      {
+        $lien = rtrim($urlBase['url_base'], '/') . '/reinitialiserMotDePasse.php?selector=' . rawurlencode($jeton['selector']) . '&token=' . rawurlencode($jeton['token']);
+        $sujet = 'Réinitialisation du mot de passe PhotoForYou';
+        $contenu = "Pour choisir un nouveau mot de passe, ouvrez ce lien dans l'heure :\n\n" . $lien;
+
+        if (!mail($mail, $sujet, $contenu))
+        {
+          error_log('Échec de l’envoi de l’e-mail de réinitialisation PhotoForYou.');
+        }
       }
     }
 

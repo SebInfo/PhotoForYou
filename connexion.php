@@ -12,6 +12,7 @@ if (isset($_POST['identifier']))
 
     if (password_verify($_POST['motdepasse'], $utilisateur->getMdp()))
     {
+      session_regenerate_id(true);
       $_SESSION['login'] = true;
       $_SESSION['idUtilisateur'] = $utilisateur->getId();
       $_SESSION['NomUtilisateur'] = $utilisateur->getPrenom();

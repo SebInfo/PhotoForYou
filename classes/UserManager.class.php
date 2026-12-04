@@ -146,7 +146,7 @@ class UserManager
 	 * @param string $abonnement Code de l'offre choisie.
 	 * @param int $nombreCredits Crédits attribués par l'offre.
 	 * @param bool $estEssai Indique si l'offre active l'essai unique.
-	 * @return void
+	 * @return bool True si l'activation a réussi, false si l'essai avait déjà été utilisé.
 	 */
 	public function activerAbonnement($idUtilisateur, $abonnement, $nombreCredits, $estEssai)
 	{
@@ -164,14 +164,18 @@ class UserManager
 				 Abonnement = :abonnement,
 				 DateDebutAbonnement = CURDATE(),
 				 EssaiUtilise = CASE WHEN :estEssai = 1 THEN 1 ELSE EssaiUtilise END
-			 WHERE id_user = :idUtilisateur'
+				 WHERE id_user = :idUtilisateur
+				   AND (:estEssaiCondition = 0 OR EssaiUtilise = 0)'
 		);
 		$requete->execute([
 			':nombreCredits' => $nombreCredits,
 			':abonnement' => $abonnement,
 			':estEssai' => $estEssai ? 1 : 0,
+			':estEssaiCondition' => $estEssai ? 1 : 0,
 			':idUtilisateur' => $idUtilisateur
 		]);
+
+		return $requete->rowCount() === 1;
 	}
 
 	public function count()

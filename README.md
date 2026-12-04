@@ -97,6 +97,14 @@ Les anciens mots de passe MD5 ne peuvent pas être convertis en mots de passe
 modernes. Les comptes existants doivent donc être recréés ou leurs mots de
 passe réinitialisés.
 
+## Configuration locale
+
+Les paramètres de connexion à MySQL et l'URL de base du site ne sont pas
+versionnés. Copier `config/local.example.php` vers `config/local.php`, puis
+renseigner les identifiants MySQL et l'URL de base utilisée par MAMP. Le fichier
+`config/local.php` est ignoré par Git, et le dossier `config` est interdit
+d'accès direct par Apache.
+
 ## Menus et habilitations
 
 Le menu affiché est lu dans la table `menu`. Chaque ligne possède une colonne
